@@ -39,3 +39,8 @@ export function timeLabel(date: Date) {
 export function daysUntil(date: Date) {
   return Math.floor((date.getTime() - Date.now()) / 86_400_000);
 }
+
+/** When a link made now for `lifetimeMs` should expire. Read at request time. */
+export function linkExpiry(lifetimeMs: number) {
+  return Date.now() + lifetimeMs;
+}

@@ -6,7 +6,7 @@ import { refresh } from "next/cache";
 import { getDb } from "@/db/client";
 import { accounts, posts, postVersions, rejectionReasons, reviews } from "@/db/schema";
 import { NotAllowedError, requireRole } from "@/lib/auth/session";
-import { enqueueGeneration } from "@/lib/jobs/boss";
+import { enqueueGeneration, enqueueRender } from "@/lib/jobs/boss";
 
 export type DecisionResult =
   | { ok: true; reviewIds: string[] }
@@ -97,6 +97,21 @@ export async function approvePosts(handle: string, postIds: string[]): Promise<D
         .where(inArray(posts.id, [...latest.keys()]));
       return inserted.map((r) => r.id);
     });
+
+    // Approved Reels of real accounts start production: the video without audio.
+    const reels = await getDb()
+      .select({ id: posts.id })
+      .from(posts)
+      .innerJoin(accounts, eq(accounts.id, posts.accountId))
+      .where(
+        and(
+          inArray(posts.id, postIds),
+          eq(posts.status, "approved"),
+          eq(posts.format, "reels"),
+          eq(accounts.isDemo, false),
+        ),
+      );
+    for (const reel of reels) await enqueueRender(reel.id, "silent");
 
     refresh();
     return { ok: true, reviewIds };

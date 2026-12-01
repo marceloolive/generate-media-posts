@@ -183,6 +183,22 @@ export function createGraph(fetchFn: Fetch = fetch) {
       return body.id;
     },
 
+    /** A Reels container. Instagram downloads the video from `videoUrl` (MP4, H.264, AAC). */
+    async createReel(igUserId: string, token: string, opts: { videoUrl: string; caption: string }) {
+      const body = await call<{ id: string }>(
+        fetchFn,
+        `${GRAPH}/${igUserId}/media`,
+        form({
+          media_type: "REELS",
+          video_url: opts.videoUrl,
+          caption: opts.caption,
+          share_to_feed: "true",
+          access_token: token,
+        }),
+      );
+      return body.id;
+    },
+
     async createCarousel(igUserId: string, token: string, opts: { children: string[]; caption: string }) {
       const body = await call<{ id: string }>(
         fetchFn,

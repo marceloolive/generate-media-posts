@@ -12,9 +12,12 @@ export const PUBLISH_POST = "publish-post";
 export const PUBLISH_DUE = "publish-due";
 /** Every day: refreshes Instagram tokens before they expire. */
 export const REFRESH_TOKENS = "refresh-tokens";
+/** Renders a Reels video with ffmpeg: "silent" after approval, "final" after the narration. */
+export const RENDER_REEL = "render-reel";
 
 export type GeneratePostJob = { postId: string };
 export type PublishPostJob = { postId: string };
+export type RenderReelJob = { postId: string; kind: "silent" | "final" };
 
 const globalForBoss = globalThis as unknown as { boss?: Promise<PgBoss> };
 
@@ -35,6 +38,7 @@ export function getBoss(): Promise<PgBoss> {
     await boss.createQueue(PUBLISH_POST, { retryLimit: 0, expireInSeconds: 900 });
     await boss.createQueue(PUBLISH_DUE, { retryLimit: 0, expireInSeconds: 120 });
     await boss.createQueue(REFRESH_TOKENS, { retryLimit: 2, expireInSeconds: 600 });
+    await boss.createQueue(RENDER_REEL, { retryLimit: 2, retryDelay: 30, expireInSeconds: 900 });
     return boss;
   })();
   return globalForBoss.boss;
@@ -55,4 +59,12 @@ export async function enqueueGeneration(postIds: string[], { delaySeconds = 0 } 
       }),
     ),
   );
+}
+
+/** Queues a Reels render. A newer request for the same video replaces a waiting one. */
+export async function enqueueRender(postId: string, kind: RenderReelJob["kind"]) {
+  const boss = await getBoss();
+  await boss.send(RENDER_REEL, { postId, kind } satisfies RenderReelJob, {
+    singletonKey: `${postId}:${kind}`,
+  });
 }

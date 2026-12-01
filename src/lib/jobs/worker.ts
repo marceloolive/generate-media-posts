@@ -3,12 +3,15 @@ import {
   PUBLISH_DUE,
   PUBLISH_POST,
   REFRESH_TOKENS,
+  RENDER_REEL,
   getBoss,
   type GeneratePostJob,
   type PublishPostJob,
+  type RenderReelJob,
 } from "./boss";
 import { generatePost } from "./generate-post";
 import { duePostIds, publishPost, refreshTokens } from "./publish-post";
+import { renderReel } from "@/lib/reels/pipeline";
 
 /** How many posts are written at the same time. Kept low to respect API rate limits. */
 const CONCURRENCY = 3;
@@ -38,6 +41,10 @@ export async function startWorkers() {
   });
   await boss.work(REFRESH_TOKENS, async () => {
     await refreshTokens();
+  });
+  // Video rendering is CPU-heavy: one at a time.
+  await boss.work<RenderReelJob>(RENDER_REEL, { batchSize: 1, localConcurrency: 1 }, async ([job]) => {
+    await renderReel(job.data.postId, job.data.kind);
   });
   await boss.schedule(PUBLISH_DUE, "* * * * *");
   await boss.schedule(REFRESH_TOKENS, "17 4 * * *");

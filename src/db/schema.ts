@@ -171,6 +171,8 @@ export const posts = pgTable(
     /** Why the last publish attempt failed, shown to the team. Cleared on success. */
     publishError: text("publish_error"),
     publishAttempts: integer("publish_attempts").notNull().default(0),
+    /** Reels only: on-screen text and its timing, adjusted to the narration. */
+    reelsCues: jsonb("reels_cues").$type<{ startMs: number; endMs: number; text: string }[]>(),
   },
   (t) => [
     uniqueIndex("posts_account_slot").on(t.accountId, t.scheduledAt),
@@ -232,6 +234,8 @@ export const reelsStages = pgTable(
       .references(() => posts.id, { onDelete: "cascade" }),
     stage: reelsStage("stage").notNull(),
     status: stageStatus("status").notNull().default("pending"),
+    /** Why the last automatic attempt at this stage failed (for example, rendering). */
+    error: text("error"),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.postId, t.stage] })],
@@ -263,3 +267,33 @@ export const instagramConnections = pgTable("instagram_connections", {
   connectedAt: timestamp("connected_at", { withTimezone: true }).notNull().defaultNow(),
   refreshedAt: timestamp("refreshed_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+export const reelsMediaKind = pgEnum("reels_media_kind", [
+  "narration",
+  "music",
+  "silent_video",
+  "final_video",
+]);
+
+/**
+ * Files of a Reels: audio uploaded by the team and videos rendered by the app.
+ * Stored under STORAGE_DIR, never in the public folder. One file per kind.
+ */
+export const reelsMedia = pgTable(
+  "reels_media",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    postId: uuid("post_id")
+      .notNull()
+      .references(() => posts.id, { onDelete: "cascade" }),
+    kind: reelsMediaKind("kind").notNull(),
+    /** Path relative to STORAGE_DIR. */
+    filePath: text("file_path").notNull(),
+    contentType: text("content_type").notNull(),
+    bytes: integer("bytes").notNull(),
+    durationMs: integer("duration_ms").notNull(),
+    uploadedBy: uuid("uploaded_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("reels_media_post_kind").on(t.postId, t.kind)],
+);

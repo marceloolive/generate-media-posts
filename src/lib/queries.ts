@@ -239,3 +239,15 @@ export async function listMembers() {
     .from(users)
     .orderBy(asc(users.createdAt));
 }
+
+/** Status and last error of each production stage of a Reels. */
+export async function getReelsStages(postId: string) {
+  await connection();
+  const rows = await getDb()
+    .select({ stage: reelsStages.stage, status: reelsStages.status, error: reelsStages.error })
+    .from(reelsStages)
+    .where(eq(reelsStages.postId, postId));
+  return Object.fromEntries(rows.map((r) => [r.stage, { status: r.status, error: r.error }])) as Partial<
+    Record<(typeof rows)[number]["stage"], { status: (typeof rows)[number]["status"]; error: string | null }>
+  >;
+}

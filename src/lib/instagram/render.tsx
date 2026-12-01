@@ -86,6 +86,46 @@ function Slide({ content, palette }: { content: SlideContent; palette: Palette }
   );
 }
 
+/** Reels are vertical: 1080 × 1920 (9:16). */
+export const REEL_WIDTH = 1080;
+export const REEL_HEIGHT = 1920;
+
+/** One frame of a Reels: the line of on-screen text, large, on the account's colors. */
+function ReelFrame({ text, palette, handle }: { text: string; palette: Palette; handle: string }) {
+  const size = text.length <= 40 ? 96 : text.length <= 90 ? 80 : text.length <= 150 ? 64 : 52;
+  return (
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "center",
+        padding: 96,
+        background: palette.background,
+        color: palette.text,
+        fontFamily: "Archivo",
+        position: "relative",
+      }}
+    >
+      <div style={{ fontSize: size, fontWeight: 700, lineHeight: 1.12, maxWidth: 880 }}>{text}</div>
+      <div style={{ position: "absolute", bottom: 120, left: 96, fontSize: 34, opacity: 0.7 }}>
+        {`@${handle}`}
+      </div>
+    </div>
+  );
+}
+
+/** A PNG frame for the Reels video (lossless; ffmpeg encodes the video). */
+export async function renderReelFrame(text: string, palette: Palette, handle: string): Promise<Buffer> {
+  const png = await new ImageResponse(<ReelFrame text={text} palette={palette} handle={handle} />, {
+    width: REEL_WIDTH,
+    height: REEL_HEIGHT,
+    fonts: await loadFonts(),
+  }).arrayBuffer();
+  return Buffer.from(png);
+}
+
 export async function renderSlide(content: SlideContent, palette: Palette): Promise<Buffer> {
   const png = await new ImageResponse(<Slide content={content} palette={palette} />, {
     width: WIDTH,
