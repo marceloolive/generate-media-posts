@@ -91,6 +91,38 @@
   position: relative;
 }
 
+.user {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.user > span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  text-align: right;
+}
+
+.userRole {
+  font-size: var(--text-13);
+  color: var(--lichen);
+}
+
+.user button {
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--petrol);
+  cursor: pointer;
+}
+
+.user button:hover {
+  background: var(--hover);
+}
+
 .switcher summary {
   list-style: none;
   cursor: pointer;

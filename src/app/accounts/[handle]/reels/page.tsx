@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import { REELS_STAGES } from "@/demo/generate";
 import { getMessages } from "@/i18n/messages";
+import { requireUser } from "@/lib/auth/session";
 import { slotLabel } from "@/lib/format";
 import { getAccount, listReels } from "@/lib/queries";
 
@@ -18,6 +19,7 @@ const STAGE_MARK = {
 } as const;
 
 async function ReelsPageContent({ params }: { params: Promise<{ handle: string }> }) {
+  await requireUser();
   const { handle } = await params;
   const account = await getAccount(handle);
   if (!account) notFound();

@@ -1,4 +1,6 @@
+import { logout } from "@/app/(auth)/actions";
 import { getMessages } from "@/i18n/messages";
+import type { CurrentUser } from "@/lib/auth/session";
 import type { Account } from "@/lib/queries";
 
 import { AccountSwitcher } from "./account-switcher";
@@ -9,11 +11,13 @@ export function AppShell({
   account,
   accounts,
   waitingCount,
+  user,
   children,
 }: {
   account: Account;
   accounts: Account[];
   waitingCount: number;
+  user: CurrentUser;
   children: React.ReactNode;
 }) {
   const t = getMessages();
@@ -53,6 +57,13 @@ export function AppShell({
               label={t.account.switch}
               accounts={accounts.map((a) => ({ handle: a.handle, displayName: a.displayName }))}
             />
+            <form action={logout} className={styles.user}>
+              <span>
+                {user.name}
+                <span className={styles.userRole}>{t.members.roles[user.role]}</span>
+              </span>
+              <button type="submit">{t.auth.signOut}</button>
+            </form>
           </header>
           {children}
         </div>

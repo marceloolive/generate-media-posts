@@ -31,7 +31,105 @@
   color: var(--lichen);
 }
 
+.sectionTitle {
+  margin: 2rem 0 0.5rem;
+  font-size: var(--text-19);
+}
+
+.members {
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.members li {
+  display: grid;
+  grid-template-columns: minmax(10rem, 14rem) minmax(10rem, 1fr) auto;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.roleForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.roleForm select,
+.roleForm button,
+.addForm input,
+.addForm select {
+  font: inherit;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-button);
+  background: var(--surface);
+  color: var(--petrol);
+}
+
+.roleForm button {
+  cursor: pointer;
+}
+
+.addForm {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 26rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-preview);
+  background: var(--surface);
+}
+
+.addForm h3 {
+  margin: 0;
+  font-size: var(--text-15);
+}
+
+.addForm p {
+  margin: 0;
+}
+
+.addForm label {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+
+.addForm label input,
+.addForm label select {
+  font-weight: 400;
+}
+
+.addForm button {
+  justify-self: start;
+  padding: 0.55rem 0.9rem;
+  border: 0;
+  border-radius: var(--radius-button);
+  background: var(--petrol);
+  color: var(--ice);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ok {
+  color: var(--petrol);
+  font-weight: 600;
+}
+
+.problem {
+  padding-left: 0.6rem;
+  border-left: 3px solid var(--mulberry);
+}
+
 @media (max-width: 767px) {
+  .members li {
+    grid-template-columns: 1fr;
+  }
+
   .list li {
     grid-template-columns: 1fr;
   }

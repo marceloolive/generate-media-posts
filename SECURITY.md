@@ -28,8 +28,19 @@ The project has no release yet. Once releases start, only the latest minor versi
 
 The rules below describe how the project is built. Some of them arrive together with the features they protect. Until the first release:
 
-- **There is no login yet.** Anyone who can reach the app can see it. Run it only on your own machine or a private network, never on the public internet.
+- Login, roles and the audit record of approvals are in place.
 - The app does not connect to Instagram or to any AI provider yet, and it stores no tokens or keys. It holds only demo data.
+- Put the app behind `https` before reaching it from the internet. Login cookies are `Secure` by default.
+
+## How login works
+
+- Passwords are hashed with scrypt, with a random salt for each password. Plain passwords are never stored or logged.
+- A session is a random 256-bit token in an `HttpOnly`, `SameSite=Lax` cookie, `Secure` in production. The database keeps only a SHA-256 hash of the token. Sessions last 30 days, and signing out deletes them.
+- After 5 failed attempts for an email in 15 minutes, login for that email is paused for 15 minutes. Unknown emails take the same time to check as known ones.
+- The first-run page that creates the admin closes as soon as any member exists.
+- Every page and every server action checks the session and the role on the server. Hiding a button is never the only protection.
+- Server actions are protected against CSRF by Next.js, which compares the request's `Origin` with its `Host`.
+- If someone forgets their password, a person with access to the server can set a temporary one with `pnpm user:reset-password`.
 
 ## How the project handles secrets
 

@@ -4,7 +4,7 @@
 
 A self-hosted studio for producing Instagram content in volume, for any niche. It plans a 90-day calendar, generates posts, and puts them in an approval queue so you or your team can review them fast and in batches.
 
-> **Status: early development.** You can install it and browse the queue, the calendar and the Reels pipeline with demo data. Approving, generating and publishing arrive in the next steps. Do not use it with real accounts yet.
+> **Status: early development.** You can install it, sign in with your team, approve and reject posts in batches, and browse the calendar and the Reels pipeline, all with demo data. Generating with AI and publishing to Instagram arrive in the next steps.
 
 ## Try it
 
@@ -14,7 +14,7 @@ cd generate-media-posts
 docker compose up --build
 ```
 
-Open http://localhost:3000. It starts in demo mode, with three sample accounts. See [docs/installation.md](docs/installation.md) for settings and local development.
+Open http://localhost:3000 and create the admin account. It starts in demo mode, with three sample accounts. See [docs/installation.md](docs/installation.md) for settings and local development.
 
 ## What it does
 
@@ -38,7 +38,7 @@ TypeScript, Next.js, PostgreSQL with Drizzle ORM, pg-boss for background jobs, f
 
 1. Project foundation: repository, security policy, contribution guide. **Done.**
 2. Application skeleton with demo mode and sample data. **Done.**
-3. Approval queue and calendar.
+3. Login, approval queue and calendar. **Done.**
 4. Instagram connection and publishing.
 5. AI generation and the rejection loop.
 6. Reels pipeline.
