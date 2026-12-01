@@ -7,8 +7,18 @@ export type CalendarDay<T> = {
   slots: (T | null)[];
 };
 
-function dayKey(date: Date) {
-  return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+/** Local date as YYYY-MM-DD, used in URLs and to group posts by day. */
+export function dayKey(date: Date) {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/** Reads a YYYY-MM-DD value from a URL. Returns null when it is not a real date. */
+export function parseDayKey(value: string | undefined): Date | null {
+  const match = value?.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return null;
+  const date = new Date(+match[1], +match[2] - 1, +match[3]);
+  return dayKey(date) === value ? date : null;
 }
 
 /**

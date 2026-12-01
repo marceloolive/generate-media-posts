@@ -12,6 +12,7 @@ import {
   reelsStages,
   rejectionReasons,
   reviews,
+  users,
 } from "@/db/schema";
 import { CALENDAR_DAYS } from "@/demo/generate";
 
@@ -75,6 +76,7 @@ export async function listCalendarPosts(accountId: string, from: Date) {
       scheduledAt: posts.scheduledAt,
       format: posts.format,
       status: posts.status,
+      lineId: posts.contentLineId,
       lineName: contentLines.name,
     })
     .from(posts)
@@ -138,6 +140,7 @@ export async function getPostDetail(accountId: string, postId: string) {
           note: reviews.note,
           authorName: reviews.authorName,
           createdAt: reviews.createdAt,
+          undoneAt: reviews.undoneAt,
           reason: rejectionReasons.label,
         })
         .from(reviews)
@@ -204,4 +207,31 @@ export async function listReels(accountId: string) {
     byPost.set(row.id, entry);
   }
   return [...byPost.values()];
+}
+
+export async function listRejectionReasons(accountId: string) {
+  await connection();
+  return getDb()
+    .select({ id: rejectionReasons.id, label: rejectionReasons.label })
+    .from(rejectionReasons)
+    .where(eq(rejectionReasons.accountId, accountId))
+    .orderBy(asc(rejectionReasons.label));
+}
+
+export async function listContentLines(accountId: string) {
+  await connection();
+  return getDb()
+    .select({ id: contentLines.id, name: contentLines.name })
+    .from(contentLines)
+    .where(eq(contentLines.accountId, accountId))
+    .orderBy(asc(contentLines.name));
+}
+
+/** Members of the installation. Never includes password hashes. */
+export async function listMembers() {
+  await connection();
+  return getDb()
+    .select({ id: users.id, name: users.name, email: users.email, role: users.role })
+    .from(users)
+    .orderBy(asc(users.createdAt));
 }

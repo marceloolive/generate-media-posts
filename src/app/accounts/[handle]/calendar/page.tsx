@@ -2,97 +2,125 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-import { FormatGlyph, StatusStrip } from "@/components/marks";
+import { FORMAT_GLYPH, FormatGlyph, StatusLabel, StatusStrip } from "@/components/marks";
+import { PostCover } from "@/components/post-cover";
 import { CALENDAR_DAYS, SLOT_HOURS, calendarStart } from "@/demo/generate";
 import { getMessages } from "@/i18n/messages";
-import { buildWeeks } from "@/lib/calendar";
-import { dayMonth, slotLabel } from "@/lib/format";
-import { getAccount, listCalendarPosts, type PostStatus } from "@/lib/queries";
+import { requireUser } from "@/lib/auth/session";
+import { buildWeeks, dayKey, parseDayKey } from "@/lib/calendar";
+import { regenerateDueDemoPosts } from "@/lib/demo-regeneration";
+import { dayMonth, longSlotLabel, slotLabel } from "@/lib/format";
+import {
+  getAccount,
+  listCalendarPosts,
+  listContentLines,
+  type CalendarPost,
+  type PostStatus,
+} from "@/lib/queries";
 
 import Loading from "../loading";
 import styles from "./calendar.module.css";
 
 const SUMMARY_ORDER: PostStatus[] = ["approved", "waiting", "rejected", "generating", "published"];
 
-async function CalendarPageContent({ params }: { params: Promise<{ handle: string }> }) {
-  const { handle } = await params;
+type Search = { view?: string; line?: string; day?: string };
+
+/** Builds a calendar URL, keeping the other filters. */
+function hrefWith(current: Search, change: Partial<Search>) {
+  const next = { ...current, ...change };
+  const params = new URLSearchParams();
+  if (next.view === "feed") params.set("view", "feed");
+  if (next.line) params.set("line", next.line);
+  if (next.day) params.set("day", next.day);
+  const query = params.toString();
+  return query ? `?${query}` : "?";
+}
+
+async function CalendarPageContent({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ handle: string }>;
+  searchParams: Promise<Search>;
+}) {
+  await requireUser();
+  const [{ handle }, search] = await Promise.all([params, searchParams]);
   const account = await getAccount(handle);
   if (!account) notFound();
+  await regenerateDueDemoPosts(account);
 
   const t = getMessages();
   const start = calendarStart(new Date());
   const end = new Date(start);
   end.setDate(end.getDate() + CALENDAR_DAYS - 1);
 
-  const posts = await listCalendarPosts(account.id, start);
-  const weeks = buildWeeks(start, posts);
+  const [posts, lines] = await Promise.all([
+    listCalendarPosts(account.id, start),
+    listContentLines(account.id),
+  ]);
+  const line = lines.find((l) => l.id === search.line);
+  const view = search.view === "feed" ? "feed" : "agenda";
+  const day = parseDayKey(search.day);
+  const current: Search = { view, line: line?.id, day: search.day };
 
   const counts = new Map<PostStatus, number>();
   for (const p of posts) counts.set(p.status, (counts.get(p.status) ?? 0) + 1);
   const emptySlots = CALENDAR_DAYS * SLOT_HOURS.length - posts.length;
+  const dimmed = (p: CalendarPost) => (line && p.lineId !== line.id ? "true" : undefined);
 
   return (
     <main className={styles.page}>
       <header className={styles.header}>
         <h1>{t.calendar.title}</h1>
         <p>{t.calendar.range(dayMonth(start), dayMonth(end))}</p>
+
+        <nav className={styles.views} aria-label={t.calendar.view}>
+          <Link href={hrefWith(current, { view: "agenda" })} aria-current={view === "agenda" ? "page" : undefined}>
+            {t.calendar.agenda}
+          </Link>
+          <Link href={hrefWith(current, { view: "feed", day: undefined })} aria-current={view === "feed" ? "page" : undefined}>
+            {t.calendar.feed}
+          </Link>
+        </nav>
+
+        <form className={styles.lineFilter}>
+          {view === "feed" && <input type="hidden" name="view" value="feed" />}
+          <label>
+            {t.calendar.line}{" "}
+            <select name="line" defaultValue={line?.id ?? ""}>
+              <option value="">{t.calendar.allLines}</option>
+              {lines.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button type="submit">{t.calendar.filter}</button>
+        </form>
       </header>
 
-      <div className={styles.scroller}>
-        <table className={styles.grid}>
-          <thead>
-            <tr>
-              <td />
-              {t.calendar.weekdays.map((d) => (
-                <th key={d} scope="col">
-                  {d}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {weeks.map((week) => (
-              <tr key={week[0].date.toISOString()}>
-                <th scope="row">{dayMonth(week[0].date)}</th>
-                {week.map((day) => (
-                  <td key={day.date.toISOString()} data-in-range={day.inRange}>
-                    {day.inRange && (
-                      <div className={styles.day}>
-                        {day.slots.map((post, i) => {
-                          if (!post) return <EmptySlot key={i} label={t.calendar.noPost} />;
-                          const title = `${slotLabel(post.scheduledAt)}, ${t.status[post.status]}${
-                            post.hook ? `: ${post.hook}` : ""
-                          }`;
-                          const marks = (
-                            <>
-                              <FormatGlyph format={post.format} />
-                              <StatusStrip status={post.status} />
-                            </>
-                          );
-                          // Posts waiting for a decision open in the queue.
-                          return post.status === "waiting" ? (
-                            <Link
-                              key={i}
-                              href={`/accounts/${account.handle}/queue?post=${post.id}`}
-                              className={styles.slot}
-                              title={title}
-                            >
-                              {marks}
-                            </Link>
-                          ) : (
-                            <span key={i} className={styles.slot} title={title}>
-                              {marks}
-                            </span>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className={styles.layout}>
+        {view === "agenda" ? (
+          <Agenda
+            start={start}
+            posts={posts}
+            current={current}
+            selectedDay={day}
+            dimmed={dimmed}
+          />
+        ) : (
+          <Feed posts={posts} handle={account.handle} dimmed={dimmed} />
+        )}
+
+        {view === "agenda" && day && (
+          <DayDrawer
+            day={day}
+            posts={posts.filter((p) => dayKey(p.scheduledAt) === search.day)}
+            handle={account.handle}
+            closeHref={hrefWith(current, { day: undefined })}
+          />
+        )}
       </div>
 
       <footer className={styles.summary} aria-label={t.calendar.summary}>
@@ -117,22 +145,193 @@ async function CalendarPageContent({ params }: { params: Promise<{ handle: strin
   );
 }
 
-function EmptySlot({ label }: { label: string }) {
+function Agenda({
+  start,
+  posts,
+  current,
+  selectedDay,
+  dimmed,
+}: {
+  start: Date;
+  posts: CalendarPost[];
+  current: Search;
+  selectedDay: Date | null;
+  dimmed: (p: CalendarPost) => "true" | undefined;
+}) {
+  const t = getMessages();
+  const weeks = buildWeeks(start, posts);
+  const selectedKey = selectedDay ? dayKey(selectedDay) : null;
+
   return (
-    <span className={styles.slot} title={label}>
-      <span className={styles.emptyGlyph} aria-hidden="true">
-        ·
-      </span>
-      <StatusStrip status="empty" />
-    </span>
+    <div className={styles.scroller}>
+      <table className={styles.grid}>
+        <thead>
+          <tr>
+            <td />
+            {t.calendar.weekdays.map((d) => (
+              <th key={d} scope="col">
+                {d}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {weeks.map((week) => (
+            <tr key={week[0].date.toISOString()}>
+              <th scope="row">{dayMonth(week[0].date)}</th>
+              {week.map((d) => {
+                const key = dayKey(d.date);
+                return (
+                  <td key={key} data-selected={key === selectedKey ? "true" : undefined}>
+                    {d.inRange && (
+                      // Clicking a day opens the drawer with both of its posts.
+                      <Link
+                        href={hrefWith(current, { day: key })}
+                        className={styles.day}
+                        scroll={false}
+                        title={dayMonth(d.date)}
+                        aria-label={`${dayMonth(d.date)}: ${d.slots
+                          .map((p) => (p ? t.status[p.status] : t.calendar.noPost))
+                          .join(", ")}`}
+                      >
+                        {d.slots.map((post, i) =>
+                          post ? (
+                            <span key={i} className={styles.slot} data-dimmed={dimmed(post)}>
+                              <FormatGlyph format={post.format} />
+                              <StatusStrip status={post.status} />
+                            </span>
+                          ) : (
+                            <span key={i} className={styles.slot}>
+                              <span className={styles.emptyGlyph} aria-hidden="true">
+                                ·
+                              </span>
+                              <StatusStrip status="empty" />
+                            </span>
+                          ),
+                        )}
+                      </Link>
+                    )}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function DayDrawer({
+  day,
+  posts,
+  handle,
+  closeHref,
+}: {
+  day: Date;
+  posts: CalendarPost[];
+  handle: string;
+  closeHref: string;
+}) {
+  const t = getMessages();
+  return (
+    <aside className={styles.drawer} aria-label={dayMonth(day)}>
+      <div className={styles.drawerHeader}>
+        <h2>{dayMonth(day)}</h2>
+        <Link href={closeHref} scroll={false}>
+          {t.calendar.close}
+        </Link>
+      </div>
+      {SLOT_HOURS.map((hour) => {
+        const post = posts.find((p) => p.scheduledAt.getHours() === hour);
+        return (
+          <section key={hour} className={styles.drawerSlot}>
+            {post ? (
+              <>
+                <p className={styles.drawerMeta}>
+                  {slotLabel(post.scheduledAt)}, <span aria-hidden="true">{FORMAT_GLYPH[post.format]}</span>{" "}
+                  {t.format[post.format]}
+                </p>
+                <p className={styles.drawerHook}>{post.hook ?? t.status.generating}</p>
+                <p>
+                  <StatusLabel status={post.status} />
+                  {post.lineName && `, ${post.lineName}`}
+                </p>
+                <Link
+                  href={
+                    post.status === "waiting"
+                      ? `/accounts/${handle}/queue?post=${post.id}`
+                      : `/accounts/${handle}/posts/${post.id}`
+                  }
+                >
+                  {t.calendar.open}
+                </Link>
+              </>
+            ) : (
+              <p className={styles.drawerMeta}>
+                {hour}h, {t.calendar.noPost}
+              </p>
+            )}
+          </section>
+        );
+      })}
+    </aside>
+  );
+}
+
+function Feed({
+  posts,
+  handle,
+  dimmed,
+}: {
+  posts: CalendarPost[];
+  handle: string;
+  dimmed: (p: CalendarPost) => "true" | undefined;
+}) {
+  const t = getMessages();
+  const ordered = [...posts].sort((a, b) => b.scheduledAt.getTime() - a.scheduledAt.getTime());
+  if (ordered.length === 0) return <p>{t.calendar.feedEmpty}</p>;
+
+  return (
+    <div className={styles.feedArea}>
+      <p className={styles.feedNote}>{t.calendar.feedTop}</p>
+      <ol className={styles.feed}>
+        {ordered.map((post) => (
+          <li key={post.id} data-dimmed={dimmed(post)}>
+            <Link
+              href={
+                post.status === "waiting"
+                  ? `/accounts/${handle}/queue?post=${post.id}`
+                  : `/accounts/${handle}/posts/${post.id}`
+              }
+              aria-label={`${longSlotLabel(post.scheduledAt)}, ${t.status[post.status]}${
+                post.hook ? `: ${post.hook}` : ""
+              }`}
+            >
+              <PostCover accountHandle={handle} hook={post.hook} format={post.format} size="tile" />
+              <StatusStrip status={post.status} />
+              <span className={styles.feedDate}>
+                <FormatGlyph format={post.format} /> {slotLabel(post.scheduledAt)}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 
 /** Data streams in behind the loading state, so navigation is never blocked. */
-export default function CalendarPage({ params }: { params: Promise<{ handle: string }> }) {
+export default function CalendarPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ handle: string }>;
+  searchParams: Promise<Search>;
+}) {
   return (
     <Suspense fallback={<Loading />}>
-      <CalendarPageContent params={params} />
+      <CalendarPageContent params={params} searchParams={searchParams} />
     </Suspense>
   );
 }

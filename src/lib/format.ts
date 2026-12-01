@@ -29,3 +29,8 @@ export function longSlotLabel(date: Date) {
 export function dayMonth(date: Date) {
   return fmt({ day: "numeric", month: "short" }).format(date);
 }
+
+/** "7 de dez., 18:40"-style timestamp for history entries. */
+export function timeLabel(date: Date) {
+  return fmt({ day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(date);
+}

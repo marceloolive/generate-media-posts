@@ -32,6 +32,7 @@ services:
       DATABASE_URL: postgres://estudio:${POSTGRES_PASSWORD:-estudio}@db:5432/estudio
       APP_LOCALE: ${APP_LOCALE:-pt-BR}
       TZ: ${TZ:-America/Sao_Paulo}
+      INSECURE_COOKIES: ${INSECURE_COOKIES:-false}
     ports:
       - "${APP_PORT:-3000}:3000"
 

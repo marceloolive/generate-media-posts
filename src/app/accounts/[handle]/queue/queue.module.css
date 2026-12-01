@@ -33,6 +33,65 @@
   list-style: none;
 }
 
+.listRow {
+  position: relative;
+}
+
+.check {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.5rem;
+  z-index: 1;
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--petrol);
+}
+
+.listStrip {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--status-waiting);
+}
+
+.batch {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-preview);
+}
+
+.batch p {
+  margin: 0;
+  font-weight: 600;
+}
+
+.batch button:not(.linkButton) {
+  padding: 0.5rem 0.8rem;
+  border: 0;
+  border-radius: var(--radius-button);
+  background: var(--petrol);
+  color: var(--ice);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.linkButton {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--lichen);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
 .listItem {
   display: grid;
   gap: 0.15rem;
@@ -48,6 +107,10 @@
 .listItem[aria-current="true"] {
   background: var(--surface);
   box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.listItem {
+  padding-right: 2rem;
 }
 
 .listMeta {
@@ -198,19 +261,29 @@
   padding: 0.6rem 0.9rem;
   border-radius: var(--radius-button);
   border: 1px solid var(--petrol);
-  background: var(--petrol);
-  color: var(--ice);
   font-weight: 600;
+  cursor: pointer;
 }
 
-.actions button + button {
+.primary {
+  background: var(--petrol);
+  color: var(--ice);
+}
+
+.secondary {
   background: transparent;
   color: var(--petrol);
 }
 
+/* Rejecting is a decision, not a status mark: Petrol outline, not Mulberry fill. */
+.danger {
+  background: var(--petrol);
+  color: var(--ice);
+}
+
 .actions button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+  opacity: 0.55;
+  cursor: wait;
 }
 
 .actions kbd {
@@ -219,6 +292,136 @@
   font-stretch: var(--width-condensed);
   opacity: 0.75;
   margin-left: 0.3rem;
+}
+
+.rejectForm {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.rejectForm fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.rejectForm legend {
+  margin-bottom: 0.4rem;
+  font-weight: 600;
+}
+
+.reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.reasons label {
+  position: relative;
+}
+
+.reasons input {
+  position: absolute;
+  opacity: 0;
+}
+
+.reasons span {
+  display: inline-block;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.reasons input:checked + span {
+  border-color: var(--petrol);
+  background: var(--petrol);
+  color: var(--ice);
+}
+
+.reasons input:focus-visible + span {
+  outline: 2px solid var(--petrol);
+  outline-offset: 2px;
+}
+
+.fieldError {
+  margin: 0.4rem 0 0;
+  padding-left: 0.6rem;
+  border-left: 3px solid var(--mulberry);
+}
+
+.noteField {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 600;
+}
+
+.noteField textarea {
+  font: inherit;
+  font-weight: 400;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-button);
+  background: var(--surface);
+  color: var(--petrol);
+  resize: vertical;
+}
+
+.shortcuts {
+  margin: 0.75rem 0 0;
+  font-size: var(--text-13);
+  font-stretch: var(--width-condensed);
+  color: var(--lichen);
+}
+
+.toastRegion {
+  position: fixed;
+  left: 50%;
+  bottom: 1.25rem;
+  z-index: 20;
+  transform: translateX(-50%);
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.65rem 0.9rem 0.65rem 1rem;
+  border-radius: var(--radius-preview);
+  background: var(--petrol);
+  color: var(--ice);
+  box-shadow: 0 8px 24px rgb(15 58 64 / 0.2);
+}
+
+.toast button {
+  padding: 0.25rem 0.6rem;
+  border: 1px solid rgb(238 241 242 / 0.5);
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--ice);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* The one animation: the approved post settles into its place in the grid. */
+.queue[data-approving] .feedGrid li[data-selected] {
+  animation: settle 320ms ease-out;
+}
+
+.queue[data-approving] .feedGrid li[data-selected] > span:last-child {
+  background: var(--status-approved);
+  box-shadow: none;
+  transition: background 200ms ease-out;
+}
+
+@keyframes settle {
+  0% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 .actionsHint {

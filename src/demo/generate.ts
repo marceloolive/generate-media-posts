@@ -91,7 +91,7 @@ function reelsStagesFor(status: PostStatus, seed: number): Record<ReelsStage, St
   return stages;
 }
 
-function makeVersion(
+export function makeVersion(
   hook: string,
   version: number,
   format: PostFormat,
