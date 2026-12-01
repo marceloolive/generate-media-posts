@@ -176,12 +176,22 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-a {
-  color: inherit;
-}
+/* Element defaults sit in the base layer so utility classes (button-like links,
+   colored text) can override them. */
+@layer base {
+  a {
+    color: inherit;
+  }
 
-button {
-  font: inherit;
+  /* Links inside running text look like links; navigation and buttons style their own. */
+  :where(p, small) > a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  button {
+    font: inherit;
+  }
 }
 
 :focus-visible {
