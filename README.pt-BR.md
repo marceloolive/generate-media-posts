@@ -4,7 +4,7 @@
 
 Um estúdio para produzir conteúdo de Instagram em volume, para qualquer nicho, que você instala no seu próprio servidor. Ele planeja um calendário de 90 dias, gera os posts e os coloca numa fila de aprovação, para você ou sua equipe revisar rápido e em lote.
 
-> **Status: desenvolvimento inicial.** Já dá para instalar, entrar com a sua equipe, gerar posts com o Claude, aprovar e reprovar em lote e navegar pelo calendário e pelas etapas do Reels. Publicar no Instagram chega na próxima etapa.
+> **Status: desenvolvimento inicial.** Já dá para instalar, entrar com a sua equipe, gerar posts com o Claude, aprovar e reprovar em lote, conectar o Instagram e publicar os posts aprovados no horário. A publicação de Reels chega na próxima etapa.
 
 ## Experimente
 
@@ -40,7 +40,7 @@ TypeScript, Next.js, PostgreSQL com Drizzle ORM, pg-boss para tarefas em segundo
 2. Esqueleto da aplicação com modo demonstração e dados de exemplo. **Pronto.**
 3. Login, fila de aprovação e calendário. **Pronto.**
 4. Geração com IA e o ciclo de reprovação. **Pronto.**
-5. Conexão com o Instagram e publicação.
+5. Conexão com o Instagram e publicação. **Pronto.**
 6. Etapas do Reels.
 
 ## Documentação
@@ -51,13 +51,14 @@ A documentação principal é em inglês. Este README é a tradução em portugu
 |---|---|
 | [docs/installation.md](docs/installation.md) | Instalação com Docker Compose, configurações e desenvolvimento local (em inglês) |
 | [docs/ai.md](docs/ai.md) | Como configurar a geração com IA (em inglês) |
+| [docs/meta-instagram.md](docs/meta-instagram.md) | Como criar o app da Meta e conectar o Instagram (em inglês) |
 | [docs/architecture.md](docs/architecture.md) | Organização do código, modelo de dados e renderização (em inglês) |
 | [docs/design.md](docs/design.md) | Plano de design aprovado: paleta, tipografia, telas e princípios (em inglês, com as telas em português) |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Como contribuir (em inglês) |
 | [SECURITY.md](SECURITY.md) | Como reportar uma falha de segurança e como o projeto trata segredos (em inglês) |
 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Regras de convivência (em inglês) |
 
-Os guias do app da Meta e de deploy chegam junto com essas funções.
+O guia de deploy chega com a primeira versão.
 
 ## Use no seu projeto
 

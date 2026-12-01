@@ -10,6 +10,8 @@ import { getLocale, getMessages } from "@/i18n/messages";
 import { canDecide, requireUser } from "@/lib/auth/session";
 import { buildWeeks, dayKey, parseDayKey } from "@/lib/calendar";
 import { regenerateDueDemoPosts } from "@/lib/demo-regeneration";
+import { getConnection } from "@/lib/instagram/connection";
+import { createGraph } from "@/lib/instagram/graph";
 import { dayMonth, longSlotLabel, slotLabel } from "@/lib/format";
 import {
   getAccount,
@@ -117,7 +119,14 @@ async function CalendarPageContent({
             dimmed={dimmed}
           />
         ) : (
-          <Feed posts={posts} handle={account.handle} palette={paletteOf(account)} dimmed={dimmed} />
+          <div className={styles.feedColumn}>
+            <Feed posts={posts} handle={account.handle} palette={paletteOf(account)} dimmed={dimmed} />
+            {!account.isDemo && (
+              <Suspense fallback={null}>
+                <LiveFeed accountId={account.id} />
+              </Suspense>
+            )}
+          </div>
         )}
 
         {view === "agenda" && day && (
@@ -327,6 +336,56 @@ function Feed({
         ))}
       </ol>
     </div>
+  );
+}
+
+/**
+ * The posts already on the profile, under the planned ones, so the team sees
+ * where the real feed meets the plan. Loads after the rest of the page.
+ */
+async function LiveFeed({ accountId }: { accountId: string }) {
+  const connection = await getConnection(accountId);
+  if (!connection) return null;
+  const t = getMessages();
+
+  let media: Awaited<ReturnType<ReturnType<typeof createGraph>["recentMedia"]>>;
+  try {
+    media = await createGraph().recentMedia(connection.igUserId, connection.token, 12);
+  } catch {
+    return <p className={styles.feedNote}>{t.liveFeed.unavailable}</p>;
+  }
+  if (media.length === 0) return null;
+
+  return (
+    <section className={styles.liveFeed} aria-label={t.liveFeed.title}>
+      <h2>{t.liveFeed.title}</h2>
+      <p className={styles.feedNote}>{t.liveFeed.lead}</p>
+      <ol className={styles.feed}>
+        {media.map((item) => {
+          const src = item.media_type === "VIDEO" ? item.thumbnail_url : item.media_url;
+          return (
+            <li key={item.id}>
+              <a href={item.permalink} target="_blank" rel="noreferrer">
+                {src ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- remote Instagram CDN images
+                  <img
+                    src={src}
+                    alt={item.caption?.slice(0, 120) ?? ""}
+                    className={styles.liveTile}
+                    referrerPolicy="no-referrer"
+                    loading="lazy"
+                  />
+                ) : (
+                  <span className={styles.liveTile} />
+                )}
+                <StatusStrip status="published" />
+                <span className={styles.feedDate}>{slotLabel(new Date(item.timestamp))}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
   );
 }
 

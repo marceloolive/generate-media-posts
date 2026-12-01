@@ -9,6 +9,7 @@ import { calendarStart } from "@/demo/generate";
 import { getApiKey } from "@/lib/ai/settings";
 import { NotAllowedError, requireRole } from "@/lib/auth/session";
 import { enqueueGeneration } from "@/lib/jobs/boss";
+import { MANUAL_RETRY } from "@/lib/jobs/publish-post";
 import { planSlots } from "@/lib/planning";
 
 export type PlanResult =
@@ -102,6 +103,37 @@ export async function retryGeneration(handle: string, postId: string): Promise<P
     }
 
     await enqueueGeneration([post.id]);
+    refresh();
+    return { ok: true, created: 0 };
+  } catch (error) {
+    if (error instanceof NotAllowedError) return { ok: false, error: "not_allowed" };
+    console.error(error);
+    return { ok: false, error: "failed" };
+  }
+}
+
+/** Clears a publishing error so the scheduler tries again within a minute. */
+export async function retryPublish(handle: string, postId: string): Promise<PlanResult> {
+  try {
+    await requireRole("admin", "approver");
+    const account = typeof handle === "string" ? await loadAccount(handle) : null;
+    if (!account || typeof postId !== "string" || !UUID.test(postId)) {
+      return { ok: false, error: "invalid" };
+    }
+    if (account.isDemo) return { ok: false, error: "demo" };
+
+    const [post] = await getDb()
+      .update(posts)
+      .set({
+        publishError: null,
+        // -1 marks a retry asked for by a person: publish even if the time has passed.
+        publishAttempts: MANUAL_RETRY,
+        publishStartedAt: null,
+        updatedAt: new Date(),
+      })
+      .where(and(eq(posts.id, postId), eq(posts.accountId, account.id), eq(posts.status, "approved")))
+      .returning({ id: posts.id });
+    if (!post) return { ok: false, error: "invalid" };
     refresh();
     return { ok: true, created: 0 };
   } catch (error) {

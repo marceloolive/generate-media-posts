@@ -1,5 +1,14 @@
-import { GENERATE_POST, getBoss, type GeneratePostJob } from "./boss";
+import {
+  GENERATE_POST,
+  PUBLISH_DUE,
+  PUBLISH_POST,
+  REFRESH_TOKENS,
+  getBoss,
+  type GeneratePostJob,
+  type PublishPostJob,
+} from "./boss";
 import { generatePost } from "./generate-post";
+import { duePostIds, publishPost, refreshTokens } from "./publish-post";
 
 /** How many posts are written at the same time. Kept low to respect API rate limits. */
 const CONCURRENCY = 3;
@@ -18,5 +27,20 @@ export async function startWorkers() {
       await generatePost(job.data.postId);
     },
   );
-  console.log("[jobs] Generation worker started.");
+
+  await boss.work<PublishPostJob>(PUBLISH_POST, { batchSize: 1, localConcurrency: 2 }, async ([job]) => {
+    await publishPost(job.data.postId);
+  });
+  await boss.work(PUBLISH_DUE, async () => {
+    for (const postId of await duePostIds()) {
+      await boss.send(PUBLISH_POST, { postId } satisfies PublishPostJob, { singletonKey: postId });
+    }
+  });
+  await boss.work(REFRESH_TOKENS, async () => {
+    await refreshTokens();
+  });
+  await boss.schedule(PUBLISH_DUE, "* * * * *");
+  await boss.schedule(REFRESH_TOKENS, "17 4 * * *");
+
+  console.log("[jobs] Generation and publishing workers started.");
 }

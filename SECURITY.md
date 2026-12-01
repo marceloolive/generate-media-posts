@@ -30,7 +30,9 @@ The rules below describe how the project is built. Some of them arrive together 
 
 - Login, roles and the audit record of approvals are in place.
 - The AI provider key is stored encrypted (AES-256-GCM) with `ENCRYPTION_KEY`, which lives only in the environment. Only admins can change it, and only its last 4 characters are ever shown.
-- The app does not connect to Instagram yet.
+- Instagram access tokens are stored encrypted the same way. Only admins connect or disconnect accounts, and the login uses a single-use `state` value checked against an `HttpOnly` cookie.
+- Post images are served only through links signed with a key derived from `ENCRYPTION_KEY`, which expire after 2 hours.
+- Meta's deauthorize and data deletion callbacks are verified with the app secret (HMAC-SHA256) before any data is deleted.
 - Put the app behind `https` before reaching it from the internet. Login cookies are `Secure` by default.
 
 ## How login works
@@ -64,8 +66,8 @@ These rules apply to every contribution. A pull request that breaks one of them 
 - Every approval and rejection is recorded with its author and time.
 
 **Integrations are verified.**
-- The app asks Meta only for the permissions it needs: reading the profile and publishing.
-- Incoming Meta webhooks are verified with the `X-Hub-Signature-256` signature.
+- The app asks Meta only for the permissions it needs: reading the profile (`instagram_business_basic`) and publishing (`instagram_business_content_publish`).
+- Requests from Meta (deauthorize, data deletion) are verified with the app's signature before they are acted on. Webhooks, if added later, must be verified with `X-Hub-Signature-256`.
 - The app provides the data deletion endpoint that Meta requires.
 
 **Uploads are contained.**

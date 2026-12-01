@@ -260,3 +260,25 @@ td[data-selected] .day {
 .plan {
   margin-bottom: 0.75rem;
 }
+
+.feedColumn {
+  flex: 1;
+  max-width: 34rem;
+}
+
+.liveFeed {
+  margin-top: 1.5rem;
+}
+
+.liveFeed h2 {
+  margin: 0 0 0.25rem;
+  font-size: var(--text-15);
+}
+
+.liveTile {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  background: var(--line);
+}

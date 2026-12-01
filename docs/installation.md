@@ -2,7 +2,7 @@
 
 Estúdio de Conteúdo runs on your own machine or server. A new installation opens in **demo mode**: three sample accounts from different niches, with 90 days of sample posts. Nothing is published.
 
-> The project is in early development. Today you can sign in, create your accounts, generate posts with AI, review them in the queue (approve, reject, batch, undo) and browse the calendar and the Reels pipeline. Publishing to Instagram arrives in the next step. To set up AI generation, see [ai.md](ai.md).
+> The project is in early development. Today you can sign in, create your accounts, generate posts with AI, review them in the queue (approve, reject, batch, undo), browse the calendar and the Reels pipeline, and connect Instagram and publish approved posts on schedule. Reels publishing arrives in the next step. Guides: [ai.md](ai.md) for AI generation, [meta-instagram.md](meta-instagram.md) for Instagram.
 
 ## With Docker Compose (recommended)
 
@@ -33,6 +33,8 @@ Create a `.env` file next to `docker-compose.yml` to change the defaults:
 | `APP_LOCALE` | `pt-BR` | Interface language: `pt-BR` or `en`. |
 | `TZ` | `America/Sao_Paulo` | Time zone of the posting calendar. |
 | `ENCRYPTION_KEY` | none | Required to save the AI provider key. Generate with `openssl rand -base64 32` and keep a copy. See [ai.md](ai.md). |
+| `APP_URL` | none | The app's public `https` address. Needed to connect Instagram and publish. See [meta-instagram.md](meta-instagram.md). |
+| `META_APP_ID`, `META_APP_SECRET` | none | Optional. Your Meta app, when it is not saved in the app. |
 | `ANTHROPIC_API_KEY` | none | Optional. An Anthropic key to use when none is saved in the app. |
 | `INSECURE_COOKIES` | `false` | Set to `true` only to reach the app over plain `http` on a private network. Login cookies are `Secure` by default, and browsers only send them over `https` or `localhost`. |
 
@@ -100,5 +102,7 @@ Open http://localhost:3000 and create the admin account.
 **The page says there are no accounts.** The demo data was not loaded. Run `pnpm db:setup`, or with Docker `docker compose exec app node --import tsx scripts/seed-demo.ts`.
 
 **I sign in but end up on the login page again.** The browser is not keeping the login cookie, usually because the app is reached over plain `http` on an address other than `localhost`. Use `https`, or set `INSECURE_COOKIES=true` on a private network.
+
+**In development, a page shows "This page couldn't load" right after a form is saved.** Next.js 16.4.6 has a bug in `next dev` only: after a server action, reading cookies can fail with "Received an underlying cookies object that does not match". The action itself is saved. Reload the page. It does not happen in production builds (`pnpm build && pnpm start`, or Docker).
 
 **Port 3000 is already in use.** Set `APP_PORT` in `.env`, for example `APP_PORT=3100`, and start again.

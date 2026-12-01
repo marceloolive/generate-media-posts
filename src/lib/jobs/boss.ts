@@ -7,8 +7,14 @@ import { PgBoss } from "pg-boss";
  * Workers start with the server (src/instrumentation.ts).
  */
 export const GENERATE_POST = "generate-post";
+export const PUBLISH_POST = "publish-post";
+/** Every minute: queues approved posts whose time has come. */
+export const PUBLISH_DUE = "publish-due";
+/** Every day: refreshes Instagram tokens before they expire. */
+export const REFRESH_TOKENS = "refresh-tokens";
 
 export type GeneratePostJob = { postId: string };
+export type PublishPostJob = { postId: string };
 
 const globalForBoss = globalThis as unknown as { boss?: Promise<PgBoss> };
 
@@ -25,6 +31,10 @@ export function getBoss(): Promise<PgBoss> {
       retryBackoff: true,
       expireInSeconds: 600,
     });
+    // Publishing retries are decided by publish-due, from the post's own error.
+    await boss.createQueue(PUBLISH_POST, { retryLimit: 0, expireInSeconds: 900 });
+    await boss.createQueue(PUBLISH_DUE, { retryLimit: 0, expireInSeconds: 120 });
+    await boss.createQueue(REFRESH_TOKENS, { retryLimit: 2, expireInSeconds: 600 });
     return boss;
   })();
   return globalForBoss.boss;

@@ -4,7 +4,7 @@
 
 A self-hosted studio for producing Instagram content in volume, for any niche. It plans a 90-day calendar, generates posts, and puts them in an approval queue so you or your team can review them fast and in batches.
 
-> **Status: early development.** You can install it, sign in with your team, generate posts with Claude, approve and reject them in batches, and browse the calendar and the Reels pipeline. Publishing to Instagram arrives in the next step.
+> **Status: early development.** You can install it, sign in with your team, generate posts with Claude, approve and reject them in batches, connect Instagram and publish approved posts on schedule. Reels publishing arrives in the next step.
 
 ## Try it
 
@@ -40,7 +40,7 @@ TypeScript, Next.js, PostgreSQL with Drizzle ORM, pg-boss for background jobs, f
 2. Application skeleton with demo mode and sample data. **Done.**
 3. Login, approval queue and calendar. **Done.**
 4. AI generation and the rejection loop. **Done.**
-5. Instagram connection and publishing.
+5. Instagram connection and publishing. **Done.**
 6. Reels pipeline.
 
 ## Documentation
@@ -49,6 +49,7 @@ TypeScript, Next.js, PostgreSQL with Drizzle ORM, pg-boss for background jobs, f
 |---|---|
 | [docs/installation.md](docs/installation.md) | Install with Docker Compose, settings, local development |
 | [docs/ai.md](docs/ai.md) | Set up AI generation: encryption key, API key, models, how posts are written |
+| [docs/meta-instagram.md](docs/meta-instagram.md) | Create the Meta app, connect Instagram, how publishing works |
 | [docs/architecture.md](docs/architecture.md) | How the code is organized, data model, rendering |
 | [docs/design.md](docs/design.md) | Approved design plan: palette, type, screens and principles |
 | [docs/decisions/](docs/decisions/) | Records of technical decisions |
@@ -56,7 +57,7 @@ TypeScript, Next.js, PostgreSQL with Drizzle ORM, pg-boss for background jobs, f
 | [SECURITY.md](SECURITY.md) | How to report a vulnerability, and how the project handles secrets |
 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Community standards |
 
-Guides for the Meta app and deployment will be added with those features.
+A deployment guide will be added with the first release.
 
 ## Use it for your own project
 

@@ -246,6 +246,67 @@
   gap: 0.75rem;
 }
 
+.connection p {
+  margin: 0 0 0.5rem;
+}
+
+.connectionActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Status marker next to Petrol text: Leaf when fine, Signal when it needs someone. */
+.marker {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 0.45em;
+  border-radius: 50%;
+  vertical-align: 0.08em;
+  background: var(--status-published);
+}
+
+.marker[data-tone="attention"] {
+  background: var(--status-waiting);
+}
+
+.buttonLink {
+  display: inline-block;
+  padding: 0.5rem 0.9rem;
+  border-radius: var(--radius-button);
+  background: var(--petrol);
+  color: var(--ice);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.urls {
+  margin: 1rem 0 0;
+  max-width: 44rem;
+}
+
+.urls dt {
+  font-weight: 600;
+  margin-top: 0.5rem;
+}
+
+.urls dd {
+  margin: 0.15rem 0 0;
+}
+
+.urls code {
+  font-family: inherit;
+  font-stretch: var(--width-condensed);
+  user-select: all;
+  word-break: break-all;
+  padding: 0.15rem 0.4rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
 @media (max-width: 767px) {
   .lineForm {
     grid-template-columns: 1fr;

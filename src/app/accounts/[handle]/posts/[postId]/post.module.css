@@ -135,6 +135,15 @@
   max-width: 70ch;
 }
 
+.published {
+  margin: 0 0 1rem;
+  font-weight: 600;
+}
+
+.muted {
+  color: var(--lichen);
+}
+
 .failure {
   margin-bottom: 1.25rem;
   padding: 0.75rem 0.9rem;

@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import {
   planCalendar,
   retryGeneration,
+  retryPublish,
   type PlanResult,
 } from "@/app/accounts/[handle]/calendar/actions";
 import { getMessages, type Locale } from "@/i18n/messages";
@@ -51,21 +52,28 @@ export function RetryButton({
   locale,
   handle,
   postId,
+  kind = "generation",
 }: {
   locale: Locale;
   handle: string;
   postId: string;
+  kind?: "generation" | "publish";
 }) {
   const { t, pending, message, run } = useRun(locale);
+  const publishing = getMessages(locale).publishing;
   return (
     <div className={styles.footer}>
       <button
         type="button"
         className={styles.secondary}
         disabled={pending || message?.ok}
-        onClick={() => run(() => retryGeneration(handle, postId), () => t.retrying)}
+        onClick={() =>
+          kind === "publish"
+            ? run(() => retryPublish(handle, postId), () => publishing.retrying)
+            : run(() => retryGeneration(handle, postId), () => t.retrying)
+        }
       >
-        {t.retry}
+        {kind === "publish" ? publishing.retry : t.retry}
       </button>
       {message && (
         <span role="status" className={message.ok ? styles.ok : styles.problem}>

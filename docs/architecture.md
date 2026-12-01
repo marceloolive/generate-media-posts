@@ -9,12 +9,15 @@ Browser ──► Next.js app (server components) ──► PostgreSQL
                      │                              ▲
                      └── background jobs (pg-boss) ─┘
                                  │
-                                 └──► Claude API (post generation)
+                                 ├──► Claude API (post generation)
+                                 └──► Instagram API (publishing)
+                                          │
+              signed image links ◄────────┘ (Instagram downloads /media/<token>.jpg)
 ```
 
 - **Next.js (App Router)** renders every screen on the server. Pages read the database directly through `src/lib/queries.ts`. There is no separate API yet.
 - **PostgreSQL** holds accounts, posts, versions, reviews and the Reels stages. The schema is defined with Drizzle ORM.
-- **Background jobs** generate posts with Claude today; rendering Reels with ffmpeg and publishing to Instagram will follow. They use pg-boss, which keeps its queue in the same PostgreSQL database, and start with the server (`src/instrumentation.ts`), so there is nothing extra to install or run. See [ai.md](ai.md).
+- **Background jobs** generate posts with Claude and publish approved posts to Instagram on schedule; rendering Reels with ffmpeg will follow. They use pg-boss, which keeps its queue in the same PostgreSQL database, and start with the server (`src/instrumentation.ts`), so there is nothing extra to install or run. See [ai.md](ai.md).
 
 ## Folders
 
@@ -25,6 +28,8 @@ Browser ──► Next.js app (server components) ──► PostgreSQL
 | `src/lib/queries.ts` | Every database read. Each one runs at request time. |
 | `src/lib/ai/` | Post generation: the prompt and output schema (`prompt.ts`), the Claude request (`claude.ts`) and the provider settings (`settings.ts`). |
 | `src/lib/jobs/` | Background jobs: the queue (`boss.ts`), the worker and the generation job. |
+| `src/lib/instagram/` | Instagram: the API client (`graph.ts`), connections and token storage, the Meta app settings, signed image links, the JPEG renderer and Meta's signed requests. |
+| `src/lib/jobs/publish-post.ts` | Publishing: picks due posts, publishes one safely, refreshes tokens. |
 | `src/lib/crypto.ts` | Encryption of secrets at rest. |
 | `src/lib/planning.ts` | Picks the empty calendar slots to fill and rotates formats and content lines. |
 | `src/lib/auth/` | Passwords, sessions and roles. `requireUser()` for pages, `requireRole()` for server actions. |
@@ -50,6 +55,7 @@ accounts ─┬─< content_lines
                      └─< reels_stages
 ```
 
+- **instagram_connections:** the Instagram professional account connected to a studio account, with its encrypted token and expiry.
 - **app_settings:** installation settings such as the AI provider. Secret values are encrypted.
 - **users:** members of the installation, with a role: `admin`, `approver` or `editor`.
 - **sessions:** login sessions. Only a hash of the cookie token is stored.
@@ -77,6 +83,14 @@ See [decisions/0002-request-time-rendering.md](decisions/0002-request-time-rende
 2. **Approve** records a review and sets the post to `approved`. **Reject** records a review with a reason and an optional note, and sets the post to `rejected`.
 3. For 10 seconds the interface offers **Undo**, which marks the review as undone and puts the post back in the queue.
 4. A rejected post gets a new version. For real accounts, a generation job starts after 20 seconds (so undo still works) and sends Claude the rejected hook, the reason and the note. Sample accounts simulate it instead (`src/lib/demo-regeneration.ts`).
+
+## Publishing flow
+
+1. Every minute, the `publish-due` job lists approved posts of real accounts whose time has come, and queues one `publish-post` job per post.
+2. `publish-post` claims the post (`publish_started_at`), so two workers never publish it twice.
+3. It signs a link for each image (`/media/<token>.jpg`, valid 2 hours), creates the Instagram containers (one per carousel slide, then the carousel), waits until Instagram has processed them, and publishes.
+4. On success the post becomes `published`, with its Instagram ID and link. On failure the error is stored on the post. Temporary errors are retried up to 3 times, 10 minutes apart.
+5. Every day, `refresh-tokens` refreshes Instagram tokens that expire within 20 days.
 
 ## Design system
 

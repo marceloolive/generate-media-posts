@@ -8,6 +8,15 @@ import { AI_MODELS, getAiSettings } from "@/lib/ai/settings";
 import { MIN_PASSWORD_LENGTH } from "@/lib/auth/password";
 import { requireUser } from "@/lib/auth/session";
 import { hasEncryptionKey } from "@/lib/crypto";
+import { getConnectionSummary } from "@/lib/instagram/connection";
+import {
+  CALLBACK_PATH,
+  DATA_DELETION_PATH,
+  DEAUTHORIZE_PATH,
+  appUrl,
+  getMetaAppSummary,
+} from "@/lib/instagram/settings";
+import { daysUntil } from "@/lib/format";
 import { POST_LANGUAGES } from "@/lib/languages";
 import {
   countPostsByAccount,
@@ -21,30 +30,43 @@ import Loading from "../loading";
 import {
   addContentLine,
   createAccount,
+  disconnectInstagram,
   removeAiKey,
   removeContentLine,
   saveAiSettings,
+  saveMetaAppSettings,
   saveProfile,
 } from "./account-actions";
 import { AddMemberForm, RoleForm } from "./member-forms";
 import styles from "./settings.module.css";
 
-async function SettingsPageContent({ params }: { params: Promise<{ handle: string }> }) {
+async function SettingsPageContent({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ handle: string }>;
+  searchParams: Promise<{ instagram?: string }>;
+}) {
   const user = await requireUser();
-  const { handle } = await params;
+  const [{ handle }, { instagram: instagramStatus }] = await Promise.all([params, searchParams]);
   const t = getMessages();
   const locale = getLocale();
   const isAdmin = user.role === "admin";
   const account = await getAccount(handle);
   if (!account) notFound();
 
-  const [accounts, counts, members, lines, ai] = await Promise.all([
+  const [accounts, counts, members, lines, ai, connection, metaApp] = await Promise.all([
     listAccounts(),
     countPostsByAccount(),
     listMembers(),
     listContentLines(account.id),
     getAiSettings(),
+    getConnectionSummary(account.id),
+    getMetaAppSummary(),
   ]);
+  const base = appUrl();
+  const instagramReady = Boolean(base && metaApp.appId && metaApp.hasSecret);
+  const daysLeft = connection ? daysUntil(connection.tokenExpiresAt) : 0;
 
   return (
     <main className={styles.page}>
@@ -141,6 +163,50 @@ async function SettingsPageContent({ params }: { params: Promise<{ handle: strin
         </dl>
       )}
 
+      <h3 className={styles.subTitle}>{t.instagram.title}</h3>
+      {instagramStatus && t.instagram.status[instagramStatus] && (
+        <p role="status" className={instagramStatus === "connected" ? styles.ok : styles.problem}>
+          {t.instagram.status[instagramStatus]}
+        </p>
+      )}
+      {account.isDemo ? (
+        <p className={styles.muted}>{t.instagram.demo}</p>
+      ) : connection ? (
+        <div className={styles.connection}>
+          <p>
+            <span className={styles.marker} data-tone={daysLeft < 10 ? "attention" : "ok"} aria-hidden="true" />
+            {t.instagram.connected(connection.username)}{" "}
+            <span className={styles.muted}>
+              {daysLeft < 10 ? t.instagram.expiresSoon(Math.max(daysLeft, 0)) : t.instagram.renewsIn(daysLeft)}
+            </span>
+          </p>
+          {isAdmin && (
+            <div className={styles.connectionActions}>
+              {daysLeft < 10 && instagramReady && (
+                <a className={styles.buttonLink} href={`/accounts/${account.handle}/instagram/connect`}>
+                  {t.instagram.connect}
+                </a>
+              )}
+              <ActionForm action={disconnectInstagram} submitLabel={t.instagram.disconnect} variant="secondary" className={styles.inlineForm}>
+                <input type="hidden" name="handle" value={account.handle} />
+              </ActionForm>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className={styles.connection}>
+          <p className={styles.muted}>{t.instagram.notConnected}</p>
+          {isAdmin &&
+            (instagramReady ? (
+              <a className={styles.buttonLink} href={`/accounts/${account.handle}/instagram/connect`}>
+                {t.instagram.connect}
+              </a>
+            ) : (
+              <p className={styles.muted}>{t.instagram.needsSetup}</p>
+            ))}
+        </div>
+      )}
+
       <h3 className={styles.subTitle}>{t.profile.lines}</h3>
       <p className={styles.muted}>{t.profile.linesLead}</p>
       <ul className={styles.lines}>
@@ -215,6 +281,44 @@ async function SettingsPageContent({ params }: { params: Promise<{ handle: strin
           <p className={styles.problem}>{t.ai.noEncryptionKey}</p>
         ))}
 
+      {isAdmin && (
+        <>
+          <h2 className={styles.sectionTitle}>{t.metaApp.title}</h2>
+          <p className={styles.muted}>{t.metaApp.lead}</p>
+          {!base && <p className={styles.problem}>{t.metaApp.noAppUrl}</p>}
+          <ActionForm action={saveMetaAppSettings} submitLabel={t.metaApp.save} className={styles.profile}>
+            <label className={styles.field}>
+              <span>{t.metaApp.appId}</span>
+              <input name="appId" inputMode="numeric" defaultValue={metaApp.appId ?? ""} autoComplete="off" />
+            </label>
+            <label className={styles.field}>
+              <span>{t.metaApp.appSecret}</span>
+              <input name="appSecret" type="password" autoComplete="off" spellCheck={false} />
+              <small className={styles.muted}>
+                {metaApp.hasSecret ? `${t.metaApp.secretSaved} ` : ""}
+                {t.metaApp.appSecretHint}
+              </small>
+            </label>
+          </ActionForm>
+          {base && (
+            <dl className={styles.urls}>
+              <dt>{t.metaApp.callback}</dt>
+              <dd>
+                <code>{`${base}${CALLBACK_PATH}`}</code>
+              </dd>
+              <dt>{t.metaApp.deauthorize}</dt>
+              <dd>
+                <code>{`${base}${DEAUTHORIZE_PATH}`}</code>
+              </dd>
+              <dt>{t.metaApp.dataDeletion}</dt>
+              <dd>
+                <code>{`${base}${DATA_DELETION_PATH}`}</code>
+              </dd>
+            </dl>
+          )}
+        </>
+      )}
+
       <h2 className={styles.sectionTitle}>{t.members.title}</h2>
       <ul className={styles.members}>
         {members.map((m) => (
@@ -243,10 +347,16 @@ async function SettingsPageContent({ params }: { params: Promise<{ handle: strin
 }
 
 /** Data streams in behind the loading state, so navigation is never blocked. */
-export default function SettingsPage({ params }: { params: Promise<{ handle: string }> }) {
+export default function SettingsPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ handle: string }>;
+  searchParams: Promise<{ instagram?: string }>;
+}) {
   return (
     <Suspense fallback={<Loading />}>
-      <SettingsPageContent params={params} />
+      <SettingsPageContent params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
