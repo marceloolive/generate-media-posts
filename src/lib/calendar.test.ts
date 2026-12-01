@@ -42,3 +42,13 @@ describe("dayKey and parseDayKey", () => {
     expect(parseDayKey(undefined)).toBeNull();
   });
 });
+
+describe("buildWeeks with the account's own times", () => {
+  it("shows one slot per time and keeps posts at other times", () => {
+    const atNine = { scheduledAt: new Date(2026, 11, 2, 9) };
+    const atOldTime = { scheduledAt: new Date(2026, 11, 2, 19) };
+    const weeks = buildWeeks(start, [atNine, atOldTime], 90, ["09:00", "15:00"]);
+    const wednesday = weeks[0][2];
+    expect(wednesday.slots).toEqual([atNine, null, atOldTime]);
+  });
+});

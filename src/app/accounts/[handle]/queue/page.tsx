@@ -158,6 +158,8 @@ function Panel({
             {t.queue.version(current.version)}
             {", "}
             <Link href={`/accounts/${handle}/posts/${detail.id}`}>{t.queue.viewHistory}</Link>
+            {", "}
+            <Link href={`/accounts/${handle}/posts/${detail.id}?edit=1#edit`}>{t.edit.open}</Link>
           </li>
         )}
       </ul>

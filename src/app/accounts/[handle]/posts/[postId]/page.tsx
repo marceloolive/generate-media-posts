@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { FORMAT_GLYPH, StatusLabel, StatusStrip } from "@/components/marks";
 import { PostCover, SlideCard, paletteOf } from "@/components/post-cover";
+import { ActionForm } from "@/components/action-form";
 import { RetryButton } from "@/components/generation-buttons";
 import { getLocale, getMessages } from "@/i18n/messages";
 import { canDecide, requireUser } from "@/lib/auth/session";
@@ -12,6 +13,7 @@ import { longSlotLabel, timeLabel } from "@/lib/format";
 import { getAccount, getPostDetail } from "@/lib/queries";
 
 import Loading from "../../loading";
+import { editPost } from "./actions";
 import styles from "./post.module.css";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -21,10 +23,10 @@ async function PostPageContent({
   searchParams,
 }: {
   params: Promise<{ handle: string; postId: string }>;
-  searchParams: Promise<{ v?: string }>;
+  searchParams: Promise<{ v?: string; edit?: string }>;
 }) {
   const user = await requireUser();
-  const [{ handle, postId }, { v }] = await Promise.all([params, searchParams]);
+  const [{ handle, postId }, { v, edit }] = await Promise.all([params, searchParams]);
   if (!UUID.test(postId)) notFound();
   const account = await getAccount(handle);
   if (!account) notFound();
@@ -151,6 +153,32 @@ async function PostPageContent({
                 <summary>{t.post.altText}</summary>
                 <p className={styles.text}>{shown.altText}</p>
               </details>
+              {detail.status === "waiting" && shown === latest && (
+                <details className={styles.editor} id="edit" open={edit === "1"}>
+                  <summary>{t.edit.open}</summary>
+                  <p className={styles.muted}>{t.edit.lead}</p>
+                  <ActionForm action={editPost} submitLabel={t.edit.save} className={styles.editForm}>
+                    <input type="hidden" name="handle" value={handle} />
+                    <input type="hidden" name="postId" value={detail.id} />
+                    <label>
+                      <span>{t.edit.hook}</span>
+                      <input name="hook" defaultValue={latest.hook} maxLength={200} required />
+                    </label>
+                    <label>
+                      <span>{t.edit.caption}</span>
+                      <textarea name="caption" defaultValue={latest.caption} rows={8} maxLength={2200} required />
+                    </label>
+                    <label>
+                      <span>{t.edit.hashtags}</span>
+                      <input name="hashtags" defaultValue={latest.hashtags} maxLength={600} />
+                    </label>
+                    <label>
+                      <span>{t.edit.altText}</span>
+                      <textarea name="altText" defaultValue={latest.altText} rows={2} maxLength={1000} />
+                    </label>
+                  </ActionForm>
+                </details>
+              )}
             </>
           ) : (
             <p>{t.post.generatingNote}</p>
@@ -193,7 +221,8 @@ async function PostPageContent({
                     >
                       v{version.version}
                     </Link>{" "}
-                    {t.post.generated}, {timeLabel(version.createdAt)}
+                    {version.editedBy ? t.edit.editedBy(version.editedBy) : t.post.generated},{" "}
+                    {timeLabel(version.createdAt)}
                   </p>
                 </div>
               </li>
@@ -210,7 +239,7 @@ export default function PostPage({
   searchParams,
 }: {
   params: Promise<{ handle: string; postId: string }>;
-  searchParams: Promise<{ v?: string }>;
+  searchParams: Promise<{ v?: string; edit?: string }>;
 }) {
   return (
     <Suspense fallback={<Loading />}>

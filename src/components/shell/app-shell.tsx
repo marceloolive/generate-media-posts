@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { logout } from "@/app/(auth)/actions";
 import { getMessages } from "@/i18n/messages";
 import type { CurrentUser } from "@/lib/auth/session";
@@ -29,9 +31,9 @@ export function AppShell({
       {demo && (
         <div className={styles.demoBar} role="note">
           <p>{t.demo.banner}</p>
-          <span className={styles.demoAction} title={t.demo.connectRealSoon}>
+          <Link className={styles.demoAction} href={`${base}/settings#nova-conta`}>
             {t.demo.connectReal}
-          </span>
+          </Link>
         </div>
       )}
       <div className={styles.body}>
@@ -61,10 +63,10 @@ export function AppShell({
               accounts={accounts.map((a) => ({ handle: a.handle, displayName: a.displayName }))}
             />
             <form action={logout} className={styles.user}>
-              <span>
+              <Link href={`${base}/me`} className={styles.userLink} aria-label={`${t.me.title}: ${user.name}`}>
                 {user.name}
                 <span className={styles.userRole}>{t.members.roles[user.role]}</span>
-              </span>
+              </Link>
               <button type="submit">{t.auth.signOut}</button>
             </form>
           </header>

@@ -38,3 +38,21 @@ describe("planSlots", () => {
     expect(slot.lineIndex).toBeNull();
   });
 });
+
+describe("planSlots with the account's own times", () => {
+  it("uses the given times, with minutes", () => {
+    const slots = planSlots({
+      now: new Date(2026, 10, 30),
+      windowStart,
+      taken: new Set(),
+      lineCount: 1,
+      days: 1,
+      times: ["08:30", "13:00", "20:15"],
+    });
+    expect(slots.map((s) => s.scheduledAt)).toEqual([
+      new Date(2026, 11, 1, 8, 30),
+      new Date(2026, 11, 1, 13, 0),
+      new Date(2026, 11, 1, 20, 15),
+    ]);
+  });
+});

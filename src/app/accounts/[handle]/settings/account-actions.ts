@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { and, count, eq } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -9,6 +9,7 @@ import { accounts, contentLines, rejectionReasons } from "@/db/schema";
 import { getMessages } from "@/i18n/messages";
 import { NotAllowedError, requireRole } from "@/lib/auth/session";
 import { isPostLanguage } from "@/lib/languages";
+import { parsePostTimes } from "@/lib/post-times";
 
 export type FormState = { ok?: boolean; message?: string } | undefined;
 
@@ -46,6 +47,8 @@ export async function saveProfile(_: FormState, form: FormData): Promise<FormSta
     const language = text(form, "language");
     const colorBackground = text(form, "colorBackground", 7);
     const colorText = text(form, "colorText", 7);
+    const postTimes = parsePostTimes(text(form, "postTimes", 60));
+    if (!postTimes) return { message: getMessages().profile.invalidTimes };
 
     await getDb()
       .update(accounts)
@@ -57,6 +60,7 @@ export async function saveProfile(_: FormState, form: FormData): Promise<FormSta
         language: isPostLanguage(language) ? language : account.language,
         colorBackground: COLOR.test(colorBackground) ? colorBackground : account.colorBackground,
         colorText: COLOR.test(colorText) ? colorText : account.colorText,
+        postTimes,
       })
       .where(eq(accounts.id, account.id));
     refresh();
@@ -123,3 +127,40 @@ export async function createAccount(_: FormState, form: FormData): Promise<FormS
   return result;
 }
 
+
+export async function addRejectionReason(_: FormState, form: FormData): Promise<FormState> {
+  return asAdmin(async () => {
+    const t = getMessages().reasons;
+    const account = await accountFor(form);
+    const label = text(form, "label", 40);
+    if (!account || !label) return { message: getMessages().queue.saveFailed };
+    const inserted = await getDb()
+      .insert(rejectionReasons)
+      .values({ accountId: account.id, label })
+      .onConflictDoNothing()
+      .returning({ id: rejectionReasons.id });
+    if (inserted.length === 0) return { message: t.exists };
+    refresh();
+    return { ok: true, message: t.added };
+  });
+}
+
+/** Removes a reason. Past reviews keep their note; at least one reason always stays. */
+export async function removeRejectionReason(_: FormState, form: FormData): Promise<FormState> {
+  return asAdmin(async () => {
+    const t = getMessages().reasons;
+    const account = await accountFor(form);
+    const reasonId = text(form, "reasonId", 36);
+    if (!account || !UUID.test(reasonId)) return { message: getMessages().queue.saveFailed };
+    const [{ value }] = await getDb()
+      .select({ value: count() })
+      .from(rejectionReasons)
+      .where(eq(rejectionReasons.accountId, account.id));
+    if (value <= 1) return { message: t.keepOne };
+    await getDb()
+      .delete(rejectionReasons)
+      .where(and(eq(rejectionReasons.id, reasonId), eq(rejectionReasons.accountId, account.id)));
+    refresh();
+    return { ok: true };
+  });
+}

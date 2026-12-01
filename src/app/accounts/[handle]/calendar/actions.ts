@@ -56,6 +56,7 @@ export async function planCalendar(handle: string): Promise<PlanResult> {
       taken: new Set(existing.map((p) => p.scheduledAt.getTime())),
       lineCount: lines.length,
       alreadyPlanned: planned,
+      times: account.postTimes,
     });
     if (slots.length === 0) return { ok: true, created: 0 };
 

@@ -1,9 +1,14 @@
-import { CALENDAR_DAYS, SLOT_HOURS } from "@/demo/generate";
+import { CALENDAR_DAYS } from "@/demo/generate";
+
+import { DEFAULT_POST_TIMES, timeOf } from "./post-times";
 
 export type CalendarDay<T> = {
   date: Date;
   inRange: boolean;
-  /** One entry per daily slot; null when nothing is planned for it. */
+  /**
+   * One entry per posting time of the account (null when nothing is planned),
+   * plus any post at another time, for example from before the times changed.
+   */
   slots: (T | null)[];
 };
 
@@ -29,15 +34,26 @@ export function buildWeeks<T extends { scheduledAt: Date }>(
   start: Date,
   posts: T[],
   days = CALENDAR_DAYS,
+  times: string[] = DEFAULT_POST_TIMES,
 ): CalendarDay<T>[][] {
   const end = new Date(start);
   end.setDate(end.getDate() + days);
 
-  const bySlot = new Map<string, T>();
+  const byDay = new Map<string, T[]>();
   for (const post of posts) {
-    const slot = SLOT_HOURS.indexOf(post.scheduledAt.getHours() as (typeof SLOT_HOURS)[number]);
-    if (slot !== -1) bySlot.set(`${dayKey(post.scheduledAt)}#${slot}`, post);
+    const key = dayKey(post.scheduledAt);
+    byDay.set(key, [...(byDay.get(key) ?? []), post]);
   }
+  const slotsFor = (date: Date): (T | null)[] => {
+    const dayPosts = [...(byDay.get(dayKey(date)) ?? [])].sort(
+      (a, b) => a.scheduledAt.getTime() - b.scheduledAt.getTime(),
+    );
+    const slots: (T | null)[] = times.map((time) => {
+      const index = dayPosts.findIndex((p) => timeOf(p.scheduledAt) === time);
+      return index === -1 ? null : dayPosts.splice(index, 1)[0];
+    });
+    return [...slots, ...dayPosts];
+  };
 
   const first = new Date(start);
   first.setHours(0, 0, 0, 0);
@@ -54,9 +70,7 @@ export function buildWeeks<T extends { scheduledAt: Date }>(
       week.push({
         date,
         inRange,
-        slots: SLOT_HOURS.map((_, slot) =>
-          inRange ? (bySlot.get(`${dayKey(date)}#${slot}`) ?? null) : null,
-        ),
+        slots: inRange ? slotsFor(date) : times.map(() => null),
       });
       cursor.setDate(cursor.getDate() + 1);
     }
