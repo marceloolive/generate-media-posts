@@ -21,6 +21,8 @@ RUN apt-get update \
   && apt-get install -y --no-install-recommends ffmpeg \
   && rm -rf /var/lib/apt/lists/*
 COPY --from=build --chown=node:node /app ./
+# Uploaded audio and rendered videos. Mounted as a volume in docker-compose.yml.
+RUN mkdir -p /app/storage && chown node:node /app/storage
 USER node
 EXPOSE 3000
 # Apply migrations, load demo data into an empty database, then start.

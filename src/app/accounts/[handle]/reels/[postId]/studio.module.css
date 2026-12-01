@@ -1,0 +1,246 @@
+.page {
+  flex: 1;
+  min-width: 0;
+  padding: 1rem 1.25rem 3rem;
+  max-width: 60rem;
+}
+
+.header a {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.header p {
+  margin: 0.75rem 0 0.15rem;
+  color: var(--lichen);
+}
+
+.header h1 {
+  margin: 0;
+  font-size: var(--text-26);
+  font-weight: 700;
+  font-stretch: var(--width-expanded);
+  line-height: 1.2;
+  max-width: 24ch;
+}
+
+/* The five stages are a real sequence, so they are numbered. */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.5rem;
+  margin: 1.25rem 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  counter-increment: step;
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.6rem 0 0;
+  border-top: 4px solid var(--line);
+  font-size: var(--text-13);
+}
+
+.steps li::before {
+  content: counter(step);
+  font-stretch: var(--width-condensed);
+  color: var(--lichen);
+}
+
+.steps li[data-status="done"] {
+  border-top-color: var(--status-approved);
+}
+
+.steps li[data-status="needs_person"] {
+  border-top-color: var(--status-waiting);
+}
+
+.steps li[data-status="working"] {
+  border-top-style: dashed;
+  border-top-color: var(--status-generating);
+}
+
+.steps li[aria-current="step"] .stepName {
+  font-weight: 700;
+}
+
+.stepName {
+  font-weight: 600;
+}
+
+.section {
+  padding: 1rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.section h2 {
+  margin: 0 0 0.35rem;
+  font-size: var(--text-19);
+}
+
+.note {
+  padding: 0.6rem 0.8rem;
+  background: var(--surface);
+  border-left: 3px solid var(--petrol);
+}
+
+.muted {
+  color: var(--lichen);
+}
+
+.ok {
+  font-weight: 600;
+}
+
+.problem {
+  padding-left: 0.6rem;
+  border-left: 3px solid var(--mulberry);
+}
+
+.script {
+  margin: 0;
+  padding-left: 1.25rem;
+  max-width: 70ch;
+}
+
+.script li {
+  margin-bottom: 0.35rem;
+}
+
+.timecode {
+  font-stretch: var(--width-condensed);
+  font-variant-numeric: tabular-nums;
+  color: var(--lichen);
+}
+
+.video {
+  display: block;
+  width: min(100%, 18rem);
+  aspect-ratio: 9 / 16;
+  background: #000;
+  border-radius: var(--radius-preview);
+}
+
+.uploads {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+}
+
+.upload {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.85rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-preview);
+}
+
+.upload label {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.label {
+  font-weight: 600;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.primary,
+.secondary {
+  font: inherit;
+  font-weight: 600;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--petrol);
+  border-radius: var(--radius-button);
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--petrol);
+  color: var(--ice);
+}
+
+.secondary {
+  background: transparent;
+  color: var(--petrol);
+}
+
+.primary:disabled,
+.secondary:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.linkButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--petrol);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.linkButton:disabled {
+  color: var(--lichen);
+  cursor: default;
+}
+
+.cues table {
+  border-collapse: collapse;
+  width: 100%;
+  max-width: 44rem;
+  margin-top: 0.75rem;
+}
+
+.cues th {
+  text-align: left;
+  font-weight: 500;
+  font-stretch: var(--width-condensed);
+  color: var(--lichen);
+  padding: 0 0.5rem 0.35rem 0;
+}
+
+.cues td {
+  padding: 0.25rem 0.5rem 0.25rem 0;
+}
+
+.time,
+.textInput {
+  font: inherit;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-button);
+  background: var(--surface);
+  color: var(--petrol);
+}
+
+.time {
+  width: 5.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.textInput {
+  width: 100%;
+}
+
+.player {
+  width: min(100%, 28rem);
+}
+
+@media (max-width: 767px) {
+  .steps {
+    grid-template-columns: 1fr 1fr;
+  }
+}

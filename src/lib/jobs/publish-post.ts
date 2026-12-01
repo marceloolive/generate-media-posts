@@ -9,12 +9,13 @@ import { InstagramError, createGraph, type Graph } from "@/lib/instagram/graph";
 import { signMedia } from "@/lib/instagram/media-token";
 import { slidesOf } from "@/lib/instagram/render";
 import { appUrl } from "@/lib/instagram/settings";
+import { getMedia } from "@/lib/reels/pipeline";
 
 /** Why publishing failed. The interface turns each code into a message. */
 export const PUBLISH_ERRORS = [
   "not_connected",
   "no_app_url",
-  "reels_later",
+  "reels_not_ready",
   "missed",
   "quota",
   "token_invalid",
@@ -26,7 +27,7 @@ export const PUBLISH_ERRORS = [
 export type PublishErrorCode = (typeof PUBLISH_ERRORS)[number];
 
 /** Errors the scheduler tries again on its own. The others wait for a person. */
-const RETRYABLE: PublishErrorCode[] = ["quota", "rate_limited", "unreachable", "unexpected"];
+const RETRYABLE: PublishErrorCode[] = ["quota", "rate_limited", "unreachable", "unexpected", "reels_not_ready"];
 const MAX_ATTEMPTS = 3;
 /** publish_attempts value set when a person asks to try again: late posts are published anyway. */
 export const MANUAL_RETRY = -1;
@@ -42,28 +43,31 @@ function caption(text: string, hashtags: string) {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** Waits until Instagram has processed a container. Images usually take seconds. */
-async function waitUntilReady(graph: Graph, containerId: string, token: string) {
-  for (let attempt = 0; attempt < 10; attempt++) {
+/**
+ * Waits until Instagram has processed a container. Images usually take seconds;
+ * videos can take minutes (Meta suggests checking for up to 5 minutes).
+ */
+async function waitUntilReady(graph: Graph, containerId: string, token: string, { video = false } = {}) {
+  const tries = video ? 20 : 10;
+  const delay = video ? 15_000 : 6_000;
+  for (let attempt = 0; attempt < tries; attempt++) {
     const { status_code } = await graph.containerStatus(containerId, token);
     if (status_code === "FINISHED" || status_code === "PUBLISHED") return;
     if (status_code === "ERROR" || status_code === "EXPIRED") {
       throw new InstagramError("media_rejected", status_code);
     }
-    await sleep(6_000);
+    await sleep(delay);
   }
   throw new InstagramError("unreachable", "container still processing");
 }
 
 async function fail(postId: string, code: PublishErrorCode) {
+  // Waiting for a Reels video is not a failed attempt: it does not use up retries.
+  const attempts =
+    code === "reels_not_ready" ? posts.publishAttempts : sql`greatest(${posts.publishAttempts}, 0) + 1`;
   await getDb()
     .update(posts)
-    .set({
-      publishError: code,
-      publishStartedAt: null,
-      publishAttempts: sql`greatest(${posts.publishAttempts}, 0) + 1`,
-      updatedAt: new Date(),
-    })
+    .set({ publishError: code, publishStartedAt: null, publishAttempts: attempts, updatedAt: new Date() })
     .where(eq(posts.id, postId));
 }
 
@@ -98,7 +102,6 @@ export async function publishPost(postId: string, graph: Graph = createGraph()) 
   if (!manual && claimed.scheduledAt < new Date(now.getTime() - LATE_LIMIT_HOURS * 3_600_000)) {
     return fail(postId, "missed");
   }
-  if (claimed.format === "reels") return fail(postId, "reels_later");
 
   const base = appUrl();
   if (!base) return fail(postId, "no_app_url");
@@ -118,6 +121,19 @@ export async function publishPost(postId: string, graph: Graph = createGraph()) 
     if (left !== null && left <= 0) return fail(postId, "quota");
 
     const expiresAt = now.getTime() + LINK_LIFETIME_MS;
+
+    if (claimed.format === "reels") {
+      const video = await getMedia(postId, "final_video");
+      if (!video) return fail(postId, "reels_not_ready");
+      const videoUrl = `${base}/media/video/${signMedia({ versionId: video.id, slide: 0, expiresAt })}.mp4`;
+      const containerId = await graph.createReel(connection.igUserId, connection.token, {
+        videoUrl,
+        caption: caption(version.caption, version.hashtags),
+      });
+      await waitUntilReady(graph, containerId, connection.token, { video: true });
+      return finish(postId, graph, connection, containerId);
+    }
+
     const slides = claimed.format === "carousel" ? slidesOf(version) : slidesOf({ ...version, slides: null });
     const urls = slides.map(
       (_, slide) => `${base}/media/${signMedia({ versionId: version.id, slide, expiresAt })}.jpg`,
@@ -150,27 +166,36 @@ export async function publishPost(postId: string, graph: Graph = createGraph()) 
     }
 
     await waitUntilReady(graph, containerId, connection.token);
-    const mediaId = await graph.publish(connection.igUserId, connection.token, containerId);
-    const permalink = await graph.permalink(mediaId, connection.token).catch(() => null);
-
-    await db
-      .update(posts)
-      .set({
-        status: "published",
-        publishedAt: new Date(),
-        igMediaId: mediaId,
-        permalink,
-        publishError: null,
-        publishStartedAt: null,
-        updatedAt: new Date(),
-      })
-      .where(eq(posts.id, postId));
+    await finish(postId, graph, connection, containerId);
   } catch (error) {
     const code: PublishErrorCode =
       error instanceof InstagramError ? error.code : "unexpected";
     console.error(`[publish-post] ${postId}: ${error instanceof Error ? error.message : error}`);
     await fail(postId, code);
   }
+}
+
+/** Publishes a processed container and records the result on the post. */
+async function finish(
+  postId: string,
+  graph: Graph,
+  connection: { igUserId: string; token: string },
+  containerId: string,
+) {
+  const mediaId = await graph.publish(connection.igUserId, connection.token, containerId);
+  const permalink = await graph.permalink(mediaId, connection.token).catch(() => null);
+  await getDb()
+    .update(posts)
+    .set({
+      status: "published",
+      publishedAt: new Date(),
+      igMediaId: mediaId,
+      permalink,
+      publishError: null,
+      publishStartedAt: null,
+      updatedAt: new Date(),
+    })
+    .where(eq(posts.id, postId));
 }
 
 /** Approved posts that are due, or due for another try. */

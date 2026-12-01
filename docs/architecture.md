@@ -17,7 +17,7 @@ Browser ──► Next.js app (server components) ──► PostgreSQL
 
 - **Next.js (App Router)** renders every screen on the server. Pages read the database directly through `src/lib/queries.ts`. There is no separate API yet.
 - **PostgreSQL** holds accounts, posts, versions, reviews and the Reels stages. The schema is defined with Drizzle ORM.
-- **Background jobs** generate posts with Claude and publish approved posts to Instagram on schedule; rendering Reels with ffmpeg will follow. They use pg-boss, which keeps its queue in the same PostgreSQL database, and start with the server (`src/instrumentation.ts`), so there is nothing extra to install or run. See [ai.md](ai.md).
+- **Background jobs** generate posts with Claude, render Reels videos with ffmpeg, and publish approved posts to Instagram on schedule. They use pg-boss, which keeps its queue in the same PostgreSQL database, and start with the server (`src/instrumentation.ts`), so there is nothing extra to install or run. See [ai.md](ai.md).
 
 ## Folders
 
@@ -30,6 +30,8 @@ Browser ──► Next.js app (server components) ──► PostgreSQL
 | `src/lib/jobs/` | Background jobs: the queue (`boss.ts`), the worker and the generation job. |
 | `src/lib/instagram/` | Instagram: the API client (`graph.ts`), connections and token storage, the Meta app settings, signed image links, the JPEG renderer and Meta's signed requests. |
 | `src/lib/jobs/publish-post.ts` | Publishing: picks due posts, publishes one safely, refreshes tokens. |
+| `src/lib/reels/` | Reels: cue timing, rendering with ffmpeg, and the production stages. See [reels.md](reels.md). |
+| `src/lib/storage.ts` | Files on disk under `STORAGE_DIR`: uploaded audio and rendered videos. |
 | `src/lib/crypto.ts` | Encryption of secrets at rest. |
 | `src/lib/planning.ts` | Picks the empty calendar slots to fill and rotates formats and content lines. |
 | `src/lib/auth/` | Passwords, sessions and roles. `requireUser()` for pages, `requireRole()` for server actions. |
@@ -65,7 +67,8 @@ accounts ─┬─< content_lines
 - **posts:** one slot in the calendar (date, time, format, content line) and its current status: `generating`, `waiting`, `approved`, `rejected` or `published`.
 - **post_versions:** every generated version of a post. A rejection leads to a new version; old versions are kept.
 - **reviews:** every approval and rejection, with author, reason and note. This is the audit record. Undoing a decision marks it with `undone_at`; the row is never deleted.
-- **reels_stages:** the five production stages of a Reels and the status of each.
+- **reels_stages:** the five production stages of a Reels, the status of each and the last automatic error.
+- **reels_media:** a Reels' files (narration, music, silent and final video), with their paths under `STORAGE_DIR` and durations.
 
 ## Rendering and data
 

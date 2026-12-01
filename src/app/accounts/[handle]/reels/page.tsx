@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -53,7 +54,9 @@ async function ReelsPageContent({ params }: { params: Promise<{ handle: string }
                 <tr key={reel.id}>
                   <th scope="row">
                     <span className={styles.date}>{slotLabel(reel.scheduledAt)}</span>
-                    <span className={styles.hook}>{reel.hook ?? t.status.generating}</span>
+                    <Link href={`/accounts/${handle}/reels/${reel.id}`} className={styles.hook}>
+                      {reel.hook ?? t.status.generating}
+                    </Link>
                   </th>
                   {REELS_STAGES.map((stage) => {
                     const status = reel.stages[stage] ?? "pending";

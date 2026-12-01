@@ -29,6 +29,13 @@
       "when": 1796144193177,
       "tag": "0003_instagram_publishing",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796146326186,
+      "tag": "0004_reels_pipeline",
+      "breakpoints": true
     }
   ]
 }

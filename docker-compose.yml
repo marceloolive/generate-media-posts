@@ -40,6 +40,10 @@ services:
       META_APP_SECRET: ${META_APP_SECRET:-}
     ports:
       - "${APP_PORT:-3000}:3000"
+    volumes:
+      # Uploaded audio and rendered Reels videos.
+      - app-storage:/app/storage
 
 volumes:
   db-data:
+  app-storage:

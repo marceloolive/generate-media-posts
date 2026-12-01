@@ -71,8 +71,10 @@ These rules apply to every contribution. A pull request that breaks one of them 
 - The app provides the data deletion endpoint that Meta requires.
 
 **Uploads are contained.**
-- Uploaded audio and video files are checked for type and size.
-- Files are stored outside the public folder and served through signed links that expire.
+- Uploaded audio files are checked for type, size (50 MB) and length (3 minutes), and read with `ffprobe`. Files without readable audio are deleted.
+- Files are stored under `STORAGE_DIR`, outside the public folder, with names the app generates. Paths are checked so they never leave that folder.
+- Files are served only through signed links that expire after 2 hours.
+- `ffmpeg` and `ffprobe` run with argument lists, never through a shell.
 
 **Dependencies are watched.**
 - Dependabot keeps dependencies and GitHub Actions up to date.

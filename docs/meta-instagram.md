@@ -54,7 +54,7 @@ The app asks only for `instagram_business_basic` (profile) and `instagram_busine
 - **Before publishing**, the app checks the account's 24-hour publishing quota.
 - **Temporary failures**, such as limits or network errors, are retried up to 3 times. Other failures show on the post, with a **Tentar publicar de novo** button.
 - **Late posts:** a post whose time passed more than 24 hours ago is not published late on its own. The post shows why, and a person can still choose to publish it.
-- **Reels** are not published yet. They arrive with the Reels pipeline.
+- **Reels** are published from their final video, once the team has uploaded the narration and confirmed the captions. See [reels.md](reels.md).
 - **The Feed view** of the calendar shows the profile's latest real posts under the planned ones.
 
 ## Tokens
