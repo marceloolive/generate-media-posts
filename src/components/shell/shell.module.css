@@ -22,9 +22,9 @@
 
 .demoAction {
   font-weight: 600;
+  color: var(--ice);
   text-decoration: underline;
   text-underline-offset: 3px;
-  cursor: help;
 }
 
 .body {
@@ -98,7 +98,18 @@
   gap: 0.75rem;
 }
 
-.user > span {
+.userLink {
+  text-decoration: none;
+  border-radius: var(--radius-button);
+  padding: 0.15rem 0.4rem;
+}
+
+.userLink:hover {
+  background: var(--hover);
+}
+
+.user > span,
+.userLink {
   display: flex;
   flex-direction: column;
   line-height: 1.25;

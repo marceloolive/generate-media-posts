@@ -13,13 +13,16 @@ import {
   listAccounts,
   listContentLines,
   listMembers,
+  listRejectionReasons,
 } from "@/lib/queries";
 
 import Loading from "../loading";
 import {
   addContentLine,
   createAccount,
+  addRejectionReason,
   removeContentLine,
+  removeRejectionReason,
   saveProfile,
 } from "./account-actions";
 import { AddMemberForm, RoleForm } from "./member-forms";
@@ -34,11 +37,12 @@ async function SettingsPageContent({ params }: { params: Promise<{ handle: strin
   const account = await getAccount(handle);
   if (!account) notFound();
 
-  const [accounts, counts, members, lines] = await Promise.all([
+  const [accounts, counts, members, lines, reasons] = await Promise.all([
     listAccounts(),
     countPostsByAccount(),
     listMembers(),
     listContentLines(account.id),
+    listRejectionReasons(account.id),
   ]);
 
   return (
@@ -63,7 +67,8 @@ async function SettingsPageContent({ params }: { params: Promise<{ handle: strin
       </ul>
 
       {isAdmin && (
-        <details className={styles.panel}>
+        // Open by default while there are only sample accounts: creating one is the next step.
+        <details className={styles.panel} id="nova-conta" open={accounts.every((a) => a.isDemo)}>
           <summary>{t.newAccount.title}</summary>
           <p className={styles.muted}>{t.newAccount.lead}</p>
           <ActionForm action={createAccount} submitLabel={t.newAccount.create}>
@@ -113,6 +118,11 @@ async function SettingsPageContent({ params }: { params: Promise<{ handle: strin
               ))}
             </select>
           </label>
+          <label className={styles.field}>
+            <span>{t.profile.postTimes}</span>
+            <input name="postTimes" defaultValue={account.postTimes.join(", ")} maxLength={60} />
+            <small className={styles.muted}>{t.profile.postTimesHint}</small>
+          </label>
           <fieldset className={styles.colors}>
             <legend>{t.profile.colors}</legend>
             <label>
@@ -133,6 +143,8 @@ async function SettingsPageContent({ params }: { params: Promise<{ handle: strin
           <dd>{account.audience || "–"}</dd>
           <dt>{t.profile.tone}</dt>
           <dd>{account.tone || "–"}</dd>
+          <dt>{t.profile.postTimes}</dt>
+          <dd>{account.postTimes.join(", ")}</dd>
         </dl>
       )}
 
@@ -174,6 +186,36 @@ async function SettingsPageContent({ params }: { params: Promise<{ handle: strin
           <label className={styles.field}>
             <span>{t.profile.lineDescription}</span>
             <input name="description" maxLength={500} />
+          </label>
+        </ActionForm>
+      )}
+
+      <h3 className={styles.subTitle}>{t.reasons.title}</h3>
+      <p className={styles.muted}>{t.reasons.lead}</p>
+      <ul className={styles.lines}>
+        {reasons.map((reason) => (
+          <li key={reason.id}>
+            <span>{reason.label}</span>
+            {isAdmin && (
+              <ActionForm
+                action={removeRejectionReason}
+                submitLabel={t.reasons.remove}
+                variant="secondary"
+                className={styles.inlineForm}
+              >
+                <input type="hidden" name="handle" value={account.handle} />
+                <input type="hidden" name="reasonId" value={reason.id} />
+              </ActionForm>
+            )}
+          </li>
+        ))}
+      </ul>
+      {isAdmin && (
+        <ActionForm action={addRejectionReason} submitLabel={t.reasons.add} className={styles.lineForm}>
+          <input type="hidden" name="handle" value={account.handle} />
+          <label className={styles.field}>
+            <span>{t.reasons.label}</span>
+            <input name="label" required maxLength={40} />
           </label>
         </ActionForm>
       )}

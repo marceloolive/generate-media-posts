@@ -115,6 +115,8 @@ export const accounts = pgTable("accounts", {
   /** Colors used by the visual templates for this account's posts. */
   colorBackground: text("color_background").notNull().default("#d9cdb4"),
   colorText: text("color_text").notNull().default("#3a2f1c"),
+  /** Daily posting times, "HH:MM" in the server time zone (TZ), in order. */
+  postTimes: jsonb("post_times").$type<string[]>().notNull().default(["12:00", "19:00"]),
   /** ElevenLabs voice used to narrate this account's Reels. */
   voiceId: text("voice_id"),
   voiceName: text("voice_name"),
@@ -201,6 +203,8 @@ export const postVersions = pgTable(
     slides: jsonb("slides").$type<{ title: string; body: string }[]>(),
     /** Reels script: what is said or shown, by time. */
     script: jsonb("script").$type<{ at: string; line: string }[]>(),
+    /** Set when a person edited the text instead of the AI writing it. */
+    editedBy: text("edited_by"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("post_versions_post_version").on(t.postId, t.version)],

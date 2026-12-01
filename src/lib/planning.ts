@@ -1,6 +1,7 @@
-import { CALENDAR_DAYS, SLOT_HOURS } from "@/demo/generate";
+import { CALENDAR_DAYS } from "@/demo/generate";
 
 import type { Format } from "./ai/prompt";
+import { DEFAULT_POST_TIMES, atTime } from "./post-times";
 
 /** The weekly mix: mostly carousels and images, a Reels every few posts. */
 const FORMAT_CYCLE: Format[] = ["carousel", "image", "carousel", "reels", "image"];
@@ -19,6 +20,7 @@ export function planSlots({
   lineCount,
   alreadyPlanned = 0,
   days = CALENDAR_DAYS,
+  times = DEFAULT_POST_TIMES,
 }: {
   now: Date;
   windowStart: Date;
@@ -27,14 +29,16 @@ export function planSlots({
   lineCount: number;
   alreadyPlanned?: number;
   days?: number;
+  /** The account's daily posting times, "HH:MM". */
+  times?: string[];
 }): PlannedSlot[] {
   const slots: PlannedSlot[] = [];
   let n = alreadyPlanned;
   for (let day = 0; day < days; day++) {
-    for (const hour of SLOT_HOURS) {
-      const at = new Date(windowStart);
-      at.setDate(windowStart.getDate() + day);
-      at.setHours(hour, 0, 0, 0);
+    for (const time of times) {
+      const date = new Date(windowStart);
+      date.setDate(windowStart.getDate() + day);
+      const at = atTime(date, time);
       if (at <= now || taken.has(at.getTime())) continue;
       slots.push({
         scheduledAt: at,

@@ -4,11 +4,12 @@ import { Suspense } from "react";
 
 import { FORMAT_GLYPH, FormatGlyph, StatusLabel, StatusStrip } from "@/components/marks";
 import { PostCover, paletteOf, type Palette } from "@/components/post-cover";
-import { CALENDAR_DAYS, SLOT_HOURS, calendarStart } from "@/demo/generate";
+import { CALENDAR_DAYS, calendarStart } from "@/demo/generate";
 import { PlanButton } from "@/components/generation-buttons";
 import { getLocale, getMessages } from "@/i18n/messages";
 import { canDecide, requireUser } from "@/lib/auth/session";
 import { buildWeeks, dayKey, parseDayKey } from "@/lib/calendar";
+import { timeOf } from "@/lib/post-times";
 import { regenerateDueDemoPosts } from "@/lib/demo-regeneration";
 import { getConnection } from "@/lib/instagram/connection";
 import { createGraph } from "@/lib/instagram/graph";
@@ -68,7 +69,12 @@ async function CalendarPageContent({
 
   const counts = new Map<PostStatus, number>();
   for (const p of posts) counts.set(p.status, (counts.get(p.status) ?? 0) + 1);
-  const emptySlots = CALENDAR_DAYS * SLOT_HOURS.length - posts.length;
+  const times = account.postTimes;
+  // Slots at the account's times that have no post; posts at other times do not fill them.
+  const emptySlots = Math.max(
+    0,
+    CALENDAR_DAYS * times.length - posts.filter((p) => times.includes(timeOf(p.scheduledAt))).length,
+  );
   const dimmed = (p: CalendarPost) => (line && p.lineId !== line.id ? "true" : undefined);
 
   return (
@@ -113,6 +119,7 @@ async function CalendarPageContent({
         {view === "agenda" ? (
           <Agenda
             start={start}
+            times={times}
             posts={posts}
             current={current}
             selectedDay={day}
@@ -133,6 +140,7 @@ async function CalendarPageContent({
           <DayDrawer
             day={day}
             posts={posts.filter((p) => dayKey(p.scheduledAt) === search.day)}
+            times={times}
             handle={account.handle}
             closeHref={hrefWith(current, { day: undefined })}
           />
@@ -163,19 +171,21 @@ async function CalendarPageContent({
 
 function Agenda({
   start,
+  times,
   posts,
   current,
   selectedDay,
   dimmed,
 }: {
   start: Date;
+  times: string[];
   posts: CalendarPost[];
   current: Search;
   selectedDay: Date | null;
   dimmed: (p: CalendarPost) => "true" | undefined;
 }) {
   const t = getMessages();
-  const weeks = buildWeeks(start, posts);
+  const weeks = buildWeeks(start, posts, CALENDAR_DAYS, times);
   const selectedKey = selectedDay ? dayKey(selectedDay) : null;
 
   return (
@@ -241,11 +251,13 @@ function Agenda({
 function DayDrawer({
   day,
   posts,
+  times,
   handle,
   closeHref,
 }: {
   day: Date;
   posts: CalendarPost[];
+  times: string[];
   handle: string;
   closeHref: string;
 }) {
@@ -258,10 +270,10 @@ function DayDrawer({
           {t.calendar.close}
         </Link>
       </div>
-      {SLOT_HOURS.map((hour) => {
-        const post = posts.find((p) => p.scheduledAt.getHours() === hour);
+      {[...times, ...posts.map((p) => timeOf(p.scheduledAt)).filter((t) => !times.includes(t))].map((time) => {
+        const post = posts.find((p) => timeOf(p.scheduledAt) === time);
         return (
-          <section key={hour} className={styles.drawerSlot}>
+          <section key={time} className={styles.drawerSlot}>
             {post ? (
               <>
                 <p className={styles.drawerMeta}>
@@ -285,7 +297,7 @@ function DayDrawer({
               </>
             ) : (
               <p className={styles.drawerMeta}>
-                {hour}h, {t.calendar.noPost}
+                {time}, {t.calendar.noPost}
               </p>
             )}
           </section>
