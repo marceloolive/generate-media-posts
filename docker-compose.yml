@@ -33,6 +33,8 @@ services:
       APP_LOCALE: ${APP_LOCALE:-pt-BR}
       TZ: ${TZ:-America/Sao_Paulo}
       INSECURE_COOKIES: ${INSECURE_COOKIES:-false}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     ports:
       - "${APP_PORT:-3000}:3000"
 

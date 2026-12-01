@@ -53,6 +53,7 @@ export async function deleteSession() {
 
 /** The signed-in person, or null. Read once per request. */
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
+  await connection();
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return null;
 

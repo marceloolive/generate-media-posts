@@ -29,7 +29,8 @@ The project has no release yet. Once releases start, only the latest minor versi
 The rules below describe how the project is built. Some of them arrive together with the features they protect. Until the first release:
 
 - Login, roles and the audit record of approvals are in place.
-- The app does not connect to Instagram or to any AI provider yet, and it stores no tokens or keys. It holds only demo data.
+- The AI provider key is stored encrypted (AES-256-GCM) with `ENCRYPTION_KEY`, which lives only in the environment. Only admins can change it, and only its last 4 characters are ever shown.
+- The app does not connect to Instagram yet.
 - Put the app behind `https` before reaching it from the internet. Login cookies are `Secure` by default.
 
 ## How login works

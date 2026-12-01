@@ -3,10 +3,11 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { FORMAT_GLYPH, FormatGlyph, StatusLabel, StatusStrip } from "@/components/marks";
-import { PostCover } from "@/components/post-cover";
+import { PostCover, paletteOf, type Palette } from "@/components/post-cover";
 import { CALENDAR_DAYS, SLOT_HOURS, calendarStart } from "@/demo/generate";
-import { getMessages } from "@/i18n/messages";
-import { requireUser } from "@/lib/auth/session";
+import { PlanButton } from "@/components/generation-buttons";
+import { getLocale, getMessages } from "@/i18n/messages";
+import { canDecide, requireUser } from "@/lib/auth/session";
 import { buildWeeks, dayKey, parseDayKey } from "@/lib/calendar";
 import { regenerateDueDemoPosts } from "@/lib/demo-regeneration";
 import { dayMonth, longSlotLabel, slotLabel } from "@/lib/format";
@@ -43,7 +44,7 @@ async function CalendarPageContent({
   params: Promise<{ handle: string }>;
   searchParams: Promise<Search>;
 }) {
-  await requireUser();
+  const user = await requireUser();
   const [{ handle }, search] = await Promise.all([params, searchParams]);
   const account = await getAccount(handle);
   if (!account) notFound();
@@ -100,6 +101,12 @@ async function CalendarPageContent({
         </form>
       </header>
 
+      {!account.isDemo && canDecide(user) && (
+        <div className={styles.plan}>
+          <PlanButton locale={getLocale()} handle={account.handle} />
+        </div>
+      )}
+
       <div className={styles.layout}>
         {view === "agenda" ? (
           <Agenda
@@ -110,7 +117,7 @@ async function CalendarPageContent({
             dimmed={dimmed}
           />
         ) : (
-          <Feed posts={posts} handle={account.handle} dimmed={dimmed} />
+          <Feed posts={posts} handle={account.handle} palette={paletteOf(account)} dimmed={dimmed} />
         )}
 
         {view === "agenda" && day && (
@@ -282,10 +289,12 @@ function DayDrawer({
 function Feed({
   posts,
   handle,
+  palette,
   dimmed,
 }: {
   posts: CalendarPost[];
   handle: string;
+  palette: Palette;
   dimmed: (p: CalendarPost) => "true" | undefined;
 }) {
   const t = getMessages();
@@ -308,7 +317,7 @@ function Feed({
                 post.hook ? `: ${post.hook}` : ""
               }`}
             >
-              <PostCover accountHandle={handle} hook={post.hook} format={post.format} size="tile" />
+              <PostCover palette={palette} hook={post.hook} format={post.format} size="tile" />
               <StatusStrip status={post.status} />
               <span className={styles.feedDate}>
                 <FormatGlyph format={post.format} /> {slotLabel(post.scheduledAt)}

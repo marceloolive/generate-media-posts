@@ -23,6 +23,8 @@ export type DemoVersion = {
   hashtags: string;
   altText: string;
   slideCount: number;
+  slides: { title: string; body: string }[] | null;
+  script: { at: string; line: string }[] | null;
   review?: {
     decision: "approved" | "rejected";
     reasonIndex?: number;
@@ -97,13 +99,34 @@ export function makeVersion(
   format: PostFormat,
   seed: number,
 ): DemoVersion {
+  const slideCount = format === "carousel" ? 4 + (seed % 4) : 1;
   return {
     version,
     hook,
     caption: `${hook}.\n\nSalve este post para ver depois e conte nos comentários o que você achou.`,
     hashtags: "",
     altText: `Imagem de capa do post: ${hook}.`,
-    slideCount: format === "carousel" ? 4 + (seed % 4) : 1,
+    slideCount,
+    slides:
+      format === "carousel"
+        ? [
+            { title: hook, body: "" },
+            ...Array.from({ length: slideCount - 2 }, (_, i) => ({
+              title: `Ponto ${i + 1}`,
+              body: "Texto de exemplo. Com o provedor de IA configurado, cada tela traz um ponto do post.",
+            })),
+            { title: "Gostou?", body: "Salve para ver depois e mande para quem precisa ver isto." },
+          ]
+        : null,
+    script:
+      format === "reels"
+        ? [
+            { at: "0:00", line: hook },
+            { at: "0:04", line: "Cena de exemplo: o que aparece e o que é dito." },
+            { at: "0:15", line: "Segunda cena de exemplo." },
+            { at: "0:25", line: "Fechamento com um convite para salvar o vídeo." },
+          ]
+        : null,
   };
 }
 

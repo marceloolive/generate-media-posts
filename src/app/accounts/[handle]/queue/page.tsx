@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { FORMAT_GLYPH, StatusStrip } from "@/components/marks";
-import { PostCover } from "@/components/post-cover";
+import { PostCover, SlideCard, paletteOf, type Palette } from "@/components/post-cover";
 import { calendarStart } from "@/demo/generate";
 import { getLocale, getMessages } from "@/i18n/messages";
 import { canDecide, requireUser } from "@/lib/auth/session";
@@ -72,10 +72,15 @@ async function QueuePageContent({
       hasSelectionParam={Boolean(requested)}
       canDecide={canDecide(user)}
       reasons={reasons}
-      preview={detail && <Preview detail={detail} handle={account.handle} />}
+      preview={detail && <Preview detail={detail} palette={paletteOf(account)} />}
       panel={
         detail ? (
-          <Panel detail={detail} handle={account.handle} feed={feedWindow(calendar, detail.id)} />
+          <Panel
+            detail={detail}
+            handle={account.handle}
+            palette={paletteOf(account)}
+            feed={feedWindow(calendar, detail.id)}
+          />
         ) : (
           <p className={styles.selectHint}>{t.queue.selectPost}</p>
         )
@@ -84,7 +89,7 @@ async function QueuePageContent({
   );
 }
 
-function Preview({ detail, handle }: { detail: PostDetail; handle: string }) {
+function Preview({ detail, palette }: { detail: PostDetail; palette: Palette }) {
   const t = getMessages();
   const current = detail.versions[0];
   return (
@@ -93,11 +98,26 @@ function Preview({ detail, handle }: { detail: PostDetail; handle: string }) {
         ‹ {t.queue.back}
       </Link>
       <div className={styles.previewFrame}>
-        <PostCover accountHandle={handle} hook={current?.hook ?? null} format={detail.format} />
+        <PostCover palette={palette} hook={current?.hook ?? null} format={detail.format} />
         <StatusStrip status={detail.status} />
       </div>
-      {detail.format === "carousel" && current && (
-        <p className={styles.slides}>{t.queue.slides(current.slideCount)}</p>
+      {detail.format === "carousel" && current?.slides && current.slides.length > 1 ? (
+        <ol className={styles.slideStrip} aria-label={t.generation.slides}>
+          {current.slides.slice(1).map((slide, i, rest) => (
+            <li key={i}>
+              <SlideCard
+                palette={palette}
+                index={i + 2}
+                total={rest.length + 1}
+                title={slide.title}
+                body={slide.body}
+              />
+            </li>
+          ))}
+        </ol>
+      ) : (
+        detail.format === "carousel" &&
+        current && <p className={styles.slides}>{t.queue.slides(current.slideCount)}</p>
       )}
     </section>
   );
@@ -106,10 +126,12 @@ function Preview({ detail, handle }: { detail: PostDetail; handle: string }) {
 function Panel({
   detail,
   handle,
+  palette,
   feed,
 }: {
   detail: PostDetail;
   handle: string;
+  palette: Palette;
   feed: CalendarPost[];
 }) {
   const t = getMessages();
@@ -159,7 +181,7 @@ function Panel({
             {feed.map((p) => (
               <li key={p.id} data-selected={p.id === detail.id ? "true" : undefined}>
                 <PostCover
-                  accountHandle={handle}
+                  palette={palette}
                   hook={p.hook}
                   format={p.format}
                   size="tile"

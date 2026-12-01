@@ -120,6 +120,7 @@ export async function getPostDetail(accountId: string, postId: string) {
       format: posts.format,
       status: posts.status,
       lineName: contentLines.name,
+      generationError: posts.generationError,
     })
     .from(posts)
     .leftJoin(contentLines, eq(contentLines.id, posts.contentLineId))
@@ -221,7 +222,7 @@ export async function listRejectionReasons(accountId: string) {
 export async function listContentLines(accountId: string) {
   await connection();
   return getDb()
-    .select({ id: contentLines.id, name: contentLines.name })
+    .select({ id: contentLines.id, name: contentLines.name, description: contentLines.description })
     .from(contentLines)
     .where(eq(contentLines.accountId, accountId))
     .orderBy(asc(contentLines.name));

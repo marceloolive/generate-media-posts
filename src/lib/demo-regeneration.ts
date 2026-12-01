@@ -61,6 +61,8 @@ export async function regenerateDueDemoPosts(account: Account) {
         hashtags: version.hashtags,
         altText: version.altText,
         slideCount: version.slideCount,
+        slides: version.slides,
+        script: version.script,
       });
       await tx
         .update(posts)

@@ -1,0 +1,46 @@
+.form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.primary,
+.secondary {
+  font: inherit;
+  font-weight: 600;
+  padding: 0.5rem 0.9rem;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--petrol);
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--petrol);
+  color: var(--ice);
+}
+
+.secondary {
+  background: transparent;
+  color: var(--petrol);
+}
+
+.primary:disabled,
+.secondary:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.ok {
+  font-weight: 600;
+}
+
+.problem {
+  padding-left: 0.6rem;
+  border-left: 3px solid var(--mulberry);
+}

@@ -6,7 +6,13 @@
 export type DemoAccountContent = {
   handle: string;
   displayName: string;
+  niche: string;
+  audience: string;
+  tone: string;
+  colorBackground: string;
+  colorText: string;
   contentLines: string[];
+  lineDescriptions: string[];
   hooks: string[];
 };
 
@@ -24,7 +30,18 @@ export const demoAccounts: DemoAccountContent[] = [
   {
     handle: "padariaflor",
     displayName: "Padaria Flor",
+    niche: "Padaria artesanal de bairro, com pães de fermentação natural",
+    audience: "Moradores do bairro que gostam de pão de verdade e de cozinhar em casa",
+    tone: "Próximo e caloroso, com humor leve",
+    colorBackground: "#c98f5a",
+    colorText: "#2b1a0c",
     contentLines: ["Bastidores", "Receitas", "Novidades da semana", "Clientes"],
+    lineDescriptions: [
+      "Como os pães são feitos e quem faz",
+      "Receitas simples com os produtos da padaria",
+      "O que chegou na vitrine esta semana",
+      "Histórias de quem frequenta a padaria",
+    ],
     hooks: [
       "Como fazemos o pão de fermentação natural em 36 horas",
       "3 sinais de que o seu pão está bem fermentado",
@@ -43,7 +60,18 @@ export const demoAccounts: DemoAccountContent[] = [
   {
     handle: "clinicamovimento",
     displayName: "Clínica Movimento",
+    niche: "Clínica de fisioterapia e reabilitação",
+    audience: "Adultos que trabalham sentados ou praticam esporte",
+    tone: "Claro e confiável, sem jargão médico",
+    colorBackground: "#8fb4d4",
+    colorText: "#0d2236",
     contentLines: ["Dicas de postura", "Exercícios", "Mitos e verdades", "Equipe"],
+    lineDescriptions: [
+      "Ajustes simples no dia a dia",
+      "Movimentos curtos para fazer em casa",
+      "Crenças comuns sobre dor e corpo, explicadas",
+      "Quem atende na clínica",
+    ],
     hooks: [
       "3 erros que travam a sua lombar no home office",
       "Alongamento de 2 minutos para quem passa o dia sentado",
@@ -62,7 +90,18 @@ export const demoAccounts: DemoAccountContent[] = [
   {
     handle: "atelielinho",
     displayName: "Ateliê Linho",
+    niche: "Ateliê de roupas de linho feitas à mão",
+    audience: "Pessoas que preferem poucas peças duráveis",
+    tone: "Calmo e cuidadoso, com atenção aos detalhes",
+    colorBackground: "#d9cdb4",
+    colorText: "#3a2f1c",
     contentLines: ["Coleção", "Como usar", "Processo", "Cuidados com a peça"],
+    lineDescriptions: [
+      "Peças novas e a ideia por trás delas",
+      "Combinações para o dia a dia",
+      "Do tecido à peça pronta",
+      "Lavar, passar e guardar",
+    ],
     hooks: [
       "Uma camisa de linho, cinco jeitos de usar",
       "Do rolo de tecido à peça pronta em 9 etapas",

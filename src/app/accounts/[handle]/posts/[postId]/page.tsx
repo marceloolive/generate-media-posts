@@ -3,9 +3,10 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { FORMAT_GLYPH, StatusLabel, StatusStrip } from "@/components/marks";
-import { PostCover } from "@/components/post-cover";
-import { getMessages } from "@/i18n/messages";
-import { requireUser } from "@/lib/auth/session";
+import { PostCover, SlideCard, paletteOf } from "@/components/post-cover";
+import { RetryButton } from "@/components/generation-buttons";
+import { getLocale, getMessages } from "@/i18n/messages";
+import { canDecide, requireUser } from "@/lib/auth/session";
 import { regenerateDueDemoPosts } from "@/lib/demo-regeneration";
 import { longSlotLabel, timeLabel } from "@/lib/format";
 import { getAccount, getPostDetail } from "@/lib/queries";
@@ -22,7 +23,7 @@ async function PostPageContent({
   params: Promise<{ handle: string; postId: string }>;
   searchParams: Promise<{ v?: string }>;
 }) {
-  await requireUser();
+  const user = await requireUser();
   const [{ handle, postId }, { v }] = await Promise.all([params, searchParams]);
   if (!UUID.test(postId)) notFound();
   const account = await getAccount(handle);
@@ -53,7 +54,7 @@ async function PostPageContent({
 
       <div className={styles.body}>
         <section className={styles.preview} aria-label={t.queue.preview}>
-          <PostCover accountHandle={handle} hook={shown?.hook ?? null} format={detail.format} />
+          <PostCover palette={paletteOf(account)} hook={shown?.hook ?? null} format={detail.format} />
           <StatusStrip status={shown === latest ? detail.status : "rejected"} />
           {detail.status === "waiting" && shown === latest && (
             <Link className={styles.decide} href={`/accounts/${handle}/queue?post=${detail.id}`}>
@@ -63,6 +64,18 @@ async function PostPageContent({
         </section>
 
         <section className={styles.content}>
+          {detail.generationError && (
+            <div className={styles.failure} role="alert">
+              <p>
+                <strong>{t.generation.failedTitle}</strong>{" "}
+                {t.generation.errors[detail.generationError as keyof typeof t.generation.errors] ??
+                  t.generation.errors.unexpected}
+              </p>
+              {canDecide(user) && !account.isDemo && (
+                <RetryButton locale={getLocale()} handle={handle} postId={detail.id} />
+              )}
+            </div>
+          )}
           {shown ? (
             <>
               <h1 className={styles.hook}>{shown.hook}</h1>
@@ -72,6 +85,36 @@ async function PostPageContent({
                 </p>
               )}
 
+              {shown.slides && shown.slides.length > 1 && (
+                <details open>
+                  <summary>{t.generation.slides}</summary>
+                  <ol className={styles.slideGrid}>
+                    {shown.slides.slice(1).map((slide, i, rest) => (
+                      <li key={i}>
+                        <SlideCard
+                          palette={paletteOf(account)}
+                          index={i + 2}
+                          total={rest.length + 1}
+                          title={slide.title}
+                          body={slide.body}
+                        />
+                      </li>
+                    ))}
+                  </ol>
+                </details>
+              )}
+              {shown.script && shown.script.length > 0 && (
+                <details open>
+                  <summary>{t.generation.script}</summary>
+                  <ol className={styles.script}>
+                    {shown.script.map((line, i) => (
+                      <li key={i}>
+                        <span className={styles.timecode}>{line.at}</span> {line.line}
+                      </li>
+                    ))}
+                  </ol>
+                </details>
+              )}
               <details open>
                 <summary>{t.queue.caption}</summary>
                 <p className={styles.text}>{shown.caption}</p>

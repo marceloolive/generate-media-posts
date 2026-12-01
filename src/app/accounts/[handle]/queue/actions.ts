@@ -6,6 +6,7 @@ import { refresh } from "next/cache";
 import { getDb } from "@/db/client";
 import { accounts, posts, postVersions, rejectionReasons, reviews } from "@/db/schema";
 import { NotAllowedError, requireRole } from "@/lib/auth/session";
+import { enqueueGeneration } from "@/lib/jobs/boss";
 
 export type DecisionResult =
   | { ok: true; reviewIds: string[] }
@@ -26,13 +27,17 @@ function isIdList(value: unknown): value is string[] {
   );
 }
 
-async function accountId(handle: unknown) {
+async function findAccount(handle: unknown) {
   if (typeof handle !== "string") return null;
   const [row] = await getDb()
-    .select({ id: accounts.id })
+    .select({ id: accounts.id, isDemo: accounts.isDemo })
     .from(accounts)
     .where(eq(accounts.handle, handle));
-  return row?.id ?? null;
+  return row ?? null;
+}
+
+async function accountId(handle: unknown) {
+  return (await findAccount(handle))?.id ?? null;
 }
 
 async function guard(run: () => Promise<DecisionResult>): Promise<DecisionResult> {
@@ -107,7 +112,8 @@ export async function rejectPost(
 ): Promise<DecisionResult> {
   return guard(async () => {
     const user = await requireRole("admin", "approver");
-    const account = await accountId(handle);
+    const found = await findAccount(handle);
+    const account = found?.id ?? null;
     const cleanNote = typeof note === "string" ? note.trim() : "";
     if (
       !account ||
@@ -160,6 +166,10 @@ export async function rejectPost(
     });
 
     if (reviewIds === null) return { ok: false, error: "invalid" };
+    // Real accounts get a new version from the AI. The delay keeps undo possible.
+    if (reviewIds.length > 0 && found && !found.isDemo) {
+      await enqueueGeneration([postId], { delaySeconds: UNDO_SECONDS });
+    }
     refresh();
     return { ok: true, reviewIds };
   });
