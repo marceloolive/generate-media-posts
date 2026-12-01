@@ -6,7 +6,7 @@ import { useState, useTransition } from "react";
 import { getMessages, type Locale } from "@/i18n/messages";
 import type { Cue } from "@/lib/reels/cues";
 
-import { rerenderSilent, saveCuesAndRender } from "./actions";
+import { generateNarration, rerenderSilent, saveCuesAndRender } from "./actions";
 import styles from "./studio.module.css";
 
 /** Uploads one audio file (narration or music) to the Reels. */
@@ -204,6 +204,47 @@ export function RenderAgain({ locale, handle, postId }: { locale: Locale; handle
         {t.renderAgain}
       </button>
       {error && <span className={styles.problem}>{error}</span>}
+    </div>
+  );
+}
+
+/** Asks ElevenLabs for the narration in the account's voice. */
+export function GenerateNarration({
+  locale,
+  handle,
+  postId,
+  working,
+}: {
+  locale: Locale;
+  handle: string;
+  postId: string;
+  working: boolean;
+}) {
+  const t = getMessages(locale).reelsStudio;
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  return (
+    <div className={styles.row}>
+      <button
+        type="button"
+        className={styles.primary}
+        disabled={pending || working}
+        onClick={() =>
+          start(async () => {
+            const result = await generateNarration(handle, postId);
+            setMessage(result.ok ? { ok: true, text: t.narrationQueued } : { ok: false, text: t.actionErrors[result.error] });
+            if (result.ok) setTimeout(() => router.refresh(), 8000);
+          })
+        }
+      >
+        {working ? t.generating : t.generateNarration}
+      </button>
+      {message && (
+        <span role="status" className={message.ok ? styles.ok : styles.problem}>
+          {message.text}
+        </span>
+      )}
     </div>
   );
 }

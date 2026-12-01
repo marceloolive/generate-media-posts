@@ -3,6 +3,7 @@ import {
   PUBLISH_DUE,
   PUBLISH_POST,
   REFRESH_TOKENS,
+  NARRATE_REEL,
   RENDER_REEL,
   getBoss,
   type GeneratePostJob,
@@ -11,6 +12,7 @@ import {
 } from "./boss";
 import { generatePost } from "./generate-post";
 import { duePostIds, publishPost, refreshTokens } from "./publish-post";
+import { narrateReel } from "@/lib/elevenlabs/narrate";
 import { renderReel } from "@/lib/reels/pipeline";
 
 /** How many posts are written at the same time. Kept low to respect API rate limits. */
@@ -45,6 +47,9 @@ export async function startWorkers() {
   // Video rendering is CPU-heavy: one at a time.
   await boss.work<RenderReelJob>(RENDER_REEL, { batchSize: 1, localConcurrency: 1 }, async ([job]) => {
     await renderReel(job.data.postId, job.data.kind);
+  });
+  await boss.work<{ postId: string }>(NARRATE_REEL, { batchSize: 1, localConcurrency: 2 }, async ([job]) => {
+    await narrateReel(job.data.postId);
   });
   await boss.schedule(PUBLISH_DUE, "* * * * *");
   await boss.schedule(REFRESH_TOKENS, "17 4 * * *");

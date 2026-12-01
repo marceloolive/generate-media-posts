@@ -22,7 +22,7 @@ Abra http://localhost:3000 e crie a conta de administrador. O app começa no mod
 - **Planeja um calendário de 90 dias** com dois posts por dia. Cada post tem formato (carrossel, imagem única ou Reels), gancho, linha de conteúdo e status.
 - **Gera os posts** com o provedor de IA que você escolher, usando a sua própria chave.
 - **Fila de aprovação:** aprove ou reprove um por um ou em lote, pelo teclado ou pelo celular. O post reprovado volta para uma nova versão, junto com a sua nota.
-- **Etapas do Reels:** roteiro, vídeo sem áudio, envio dos áudios, legenda sincronizada e vídeo final.
+- **Etapas do Reels:** roteiro, vídeo sem áudio, narração (gerada com a ElevenLabs ou enviada), legenda sincronizada e vídeo final.
 - **Serve para qualquer nicho:** linhas de conteúdo, motivos de reprovação, tom e horários são configurados por conta.
 - **Modo demonstração:** a instalação abre com contas e posts de exemplo, para você testar tudo antes de conectar o Instagram.
 
@@ -50,6 +50,7 @@ A documentação principal é em inglês. Este README é a tradução em portugu
 | Documento | O que tem |
 |---|---|
 | [docs/installation.md](docs/installation.md) | Instalação com Docker Compose, configurações e desenvolvimento local (em inglês) |
+| [docs/integrations.md](docs/integrations.md) | Claude, Instagram e ElevenLabs, configurados em Integrações (em inglês) |
 | [docs/ai.md](docs/ai.md) | Como configurar a geração com IA (em inglês) |
 | [docs/meta-instagram.md](docs/meta-instagram.md) | Como criar o app da Meta e conectar o Instagram (em inglês) |
 | [docs/reels.md](docs/reels.md) | As etapas do Reels (em inglês) |

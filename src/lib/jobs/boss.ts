@@ -14,6 +14,8 @@ export const PUBLISH_DUE = "publish-due";
 export const REFRESH_TOKENS = "refresh-tokens";
 /** Renders a Reels video with ffmpeg: "silent" after approval, "final" after the narration. */
 export const RENDER_REEL = "render-reel";
+/** Writes a Reels narration with ElevenLabs. */
+export const NARRATE_REEL = "narrate-reel";
 
 export type GeneratePostJob = { postId: string };
 export type PublishPostJob = { postId: string };
@@ -39,6 +41,7 @@ export function getBoss(): Promise<PgBoss> {
     await boss.createQueue(PUBLISH_DUE, { retryLimit: 0, expireInSeconds: 120 });
     await boss.createQueue(REFRESH_TOKENS, { retryLimit: 2, expireInSeconds: 600 });
     await boss.createQueue(RENDER_REEL, { retryLimit: 2, retryDelay: 30, expireInSeconds: 900 });
+    await boss.createQueue(NARRATE_REEL, { retryLimit: 2, retryDelay: 30, retryBackoff: true, expireInSeconds: 300 });
     return boss;
   })();
   return globalForBoss.boss;
@@ -67,4 +70,10 @@ export async function enqueueRender(postId: string, kind: RenderReelJob["kind"])
   await boss.send(RENDER_REEL, { postId, kind } satisfies RenderReelJob, {
     singletonKey: `${postId}:${kind}`,
   });
+}
+
+/** Queues an ElevenLabs narration for a Reels. */
+export async function enqueueNarration(postId: string) {
+  const boss = await getBoss();
+  await boss.send(NARRATE_REEL, { postId }, { singletonKey: postId });
 }

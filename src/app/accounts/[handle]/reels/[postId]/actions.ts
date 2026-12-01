@@ -6,11 +6,14 @@ import { refresh } from "next/cache";
 import { getDb } from "@/db/client";
 import { accounts, posts } from "@/db/schema";
 import { NotAllowedError, requireRole } from "@/lib/auth/session";
-import { enqueueRender } from "@/lib/jobs/boss";
+import { enqueueNarration, enqueueRender } from "@/lib/jobs/boss";
+import { getVoiceKey } from "@/lib/elevenlabs/settings";
 import { fitCues, type Cue } from "@/lib/reels/cues";
 import { getMedia, setStage } from "@/lib/reels/pipeline";
 
-export type ReelsResult = { ok: true } | { ok: false; error: "not_allowed" | "invalid" | "no_narration" | "failed" };
+export type ReelsResult =
+  | { ok: true }
+  | { ok: false; error: "not_allowed" | "invalid" | "no_narration" | "no_voice" | "failed" };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_CUES = 60;
@@ -19,7 +22,7 @@ const MAX_TEXT = 220;
 async function findReel(handle: string, postId: string) {
   if (typeof handle !== "string" || typeof postId !== "string" || !UUID.test(postId)) return null;
   const [post] = await getDb()
-    .select({ id: posts.id, status: posts.status, isDemo: accounts.isDemo })
+    .select({ id: posts.id, status: posts.status, isDemo: accounts.isDemo, voiceId: accounts.voiceId })
     .from(posts)
     .innerJoin(accounts, eq(accounts.id, posts.accountId))
     .where(and(eq(posts.id, postId), eq(accounts.handle, handle), eq(posts.format, "reels")));
@@ -72,6 +75,24 @@ export async function rerenderSilent(handle: string, postId: string): Promise<Re
     if (!reel || reel.isDemo || reel.status !== "approved") return { ok: false, error: "invalid" };
     await setStage(postId, "silent_video", "working");
     await enqueueRender(postId, "silent");
+    refresh();
+    return { ok: true };
+  } catch (error) {
+    if (error instanceof NotAllowedError) return { ok: false, error: "not_allowed" };
+    console.error(error);
+    return { ok: false, error: "failed" };
+  }
+}
+
+/** Asks ElevenLabs for the narration, in the account's voice. Editors may do this too. */
+export async function generateNarration(handle: string, postId: string): Promise<ReelsResult> {
+  try {
+    await requireRole("admin", "approver", "editor");
+    const reel = await findReel(handle, postId);
+    if (!reel || reel.isDemo || reel.status !== "approved") return { ok: false, error: "invalid" };
+    if (!reel.voiceId || !(await getVoiceKey())) return { ok: false, error: "no_voice" };
+    await setStage(postId, "audio", "working");
+    await enqueueNarration(postId);
     refresh();
     return { ok: true };
   } catch (error) {

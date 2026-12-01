@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const back = (status: string) =>
     NextResponse.redirect(
-      new URL(handle ? `/accounts/${handle}/settings?instagram=${status}` : "/", request.url),
+      new URL(handle ? `/accounts/${handle}/integrations?instagram=${status}` : "/", request.url),
     );
 
   const user = await getCurrentUser();

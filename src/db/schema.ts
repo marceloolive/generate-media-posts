@@ -115,6 +115,9 @@ export const accounts = pgTable("accounts", {
   /** Colors used by the visual templates for this account's posts. */
   colorBackground: text("color_background").notNull().default("#d9cdb4"),
   colorText: text("color_text").notNull().default("#3a2f1c"),
+  /** ElevenLabs voice used to narrate this account's Reels. */
+  voiceId: text("voice_id"),
+  voiceName: text("voice_name"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

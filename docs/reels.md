@@ -6,11 +6,35 @@ A Reels goes through five stages. The app does the automatic ones in the backgro
 |---|---|---|
 | 1. Script | AI | Claude writes the lines with timecodes when the post is generated. |
 | 2. Video without audio | App | When the post is approved, the app renders one 9:16 frame per line on the account's colors and joins them into a silent video. |
-| 3. Audio | Team | Upload the narration (required) and background music (optional). Record the narration while watching the silent video. |
-| 4. Synced captions | Team | Adjust when each line appears while listening to the narration, then click **Salvar e gerar o vídeo final**. |
+| 3. Audio | Team or ElevenLabs | Generate the narration with ElevenLabs in the account's voice, or upload a narration you recorded while watching the silent video. Background music is optional. |
+| 4. Synced captions | Team | Check when each line appears while listening to the narration, then click **Salvar e gerar o vídeo final**. With ElevenLabs, the times already follow the voice. |
 | 5. Final video | App | The app renders the video again with the adjusted timing and mixes the narration with the music, played quietly underneath. |
 
 At its scheduled time the final video is published as a Reels. If it is not ready yet, publishing waits, and the post says so. The app tries again every 10 minutes, within the 24-hour limit for late posts.
+
+## Narration with ElevenLabs
+
+When ElevenLabs is set up in **Integrações** and the account has a voice, the audio stage shows **Gerar narração com a ElevenLabs**.
+
+- **What is read:** the script lines, in order, with a short pause between them.
+- **How it is timed:** the app asks for speech *with timestamps* (`/v1/text-to-speech/{voice_id}/with-timestamps`). Each line of on-screen text starts exactly when the voice starts saying it, so the captions come already synced. The team only checks them and renders the final video.
+- **Format:** the narration is saved as MP3 (44.1 kHz, 128 kbps), like an uploaded file. Uploading your own narration later replaces it, and the timing restarts from the script.
+
+**Models:** chosen in **Integrações → ElevenLabs**.
+
+| Model | When to use it |
+|---|---|
+| `eleven_multilingual_v2` (default) | Stable, natural Portuguese. |
+| `eleven_v4` | The most expressive. |
+| `eleven_flash_v2_5` | Half the price per character. The app turns on text normalization so numbers are read correctly. |
+
+**Voices:** each account picks its own voice from the voices the API key can use, which are ElevenLabs' premade voices and the account's own. There is a preview to listen to before saving.
+
+**Costs:** ElevenLabs bills per character. A 30-second Reels is about 400 to 600 characters. The **Integrações** page shows the characters used in the current period.
+
+**Errors:**
+- A rejected key or an exhausted quota shows on the Reels, with what to do.
+- Rate limits and network errors are retried automatically.
 
 ## Audio files
 

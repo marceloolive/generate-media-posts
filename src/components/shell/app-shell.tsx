@@ -49,6 +49,9 @@ export function AppShell({
           <NavLink href={`${base}/settings`} className={styles.railItem}>
             <span>{t.nav.accounts}</span>
           </NavLink>
+          <NavLink href={`${base}/integrations`} className={styles.railItem}>
+            <span>{t.nav.integrations}</span>
+          </NavLink>
         </nav>
         <div className={styles.main}>
           <header className={styles.topbar}>
