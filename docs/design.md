@@ -21,27 +21,32 @@ The interface is neutral, cool and quiet, so each client's content shows in its 
 
 | Name | Hex | Role |
 |---|---|---|
-| Ice (Gelo) | `#EEF1F2` | Background. Cool and low in saturation, so it does not shift the colors of photos. |
-| Petrol (Petróleo) | `#0F3A40` | Text, structure and the approved status |
-| Lichen (Líquen) | `#6F8287` | Secondary text, dividers and the generating status (outline only) |
-| Signal (Sinal) | `#F5821F` | Waiting for you. Text on this color is always Petrol. |
-| Mulberry (Amora) | `#B3215C` | Rejected and errors |
-| Leaf (Folha) | `#2F9E6A` | Published and connection OK |
+| Ice (Gelo) | `#F6F7F9` light, `#101114` dark | Background. Neutral and cool, so it does not shift the colors of photos. |
+| Petrol (Petróleo) | `#1F2328` light, `#F1F3F4` dark | Text, structure, primary buttons and the approved status. The name is historical: it is now a neutral ink. |
+| Lichen (Líquen) | `#5D6470` light, `#9AA0AA` dark | Secondary text, dividers and the generating status (outline only) |
+| Signal (Sinal) | `#F5821F` | Waiting for you. Text on this color is always dark. |
+| Mulberry (Amora) | `#B3215C` light, `#E0568A` dark | Rejected and errors |
+| Leaf (Folha) | `#2F9E6A` light, `#3DBB83` dark | Published and connection OK |
+
+The interface has no accent color, in the spirit of Google Flow (see [flow-reference.md](flow-reference.md)). These values are our approximation, not Google's, which are not published. Light and dark values come from `src/app/globals.css`.
 
 - Status color appears as a 4px strip under the thumbnail, never on top of the image.
 - Status colors are never used on buttons or decoration.
 
 ## Typography
 
-One family: **Archivo**, variable in width and weight. The width changes with the job.
+One family: **Google Sans**, the family Google Flow uses. It has no width axis, so hierarchy comes from size and weight (400, 500 and 700), with normal letter spacing and a line height of 1.5 for text.
 
-| Width | Role |
-|---|---|
-| Expanded 700, 26px, up to 3 lines | The hook. Above about 70 characters it falls back to normal width, weight 600. |
-| Normal 400/600, 15px, line height 1.5, at most 70 characters per line | Interface, captions and notes |
-| Condensed 500, 13px, tabular numerals | Calendar, lists, dates, times and timecodes |
+| Role | Size and weight | Use |
+|---|---|---|
+| Hook | 26px, 500, line height 1.2, up to 3 lines | What you judge first |
+| Page title | 20px, 500 | Screen titles |
+| Body | 16px, 400, line height 1.5, at most 70 characters per line | Interface, captions and notes |
+| Small | 14px, 400 or 500, tabular numerals for dates, times and timecodes | Calendar, lists, metadata |
+| Label | 12px to 14px, 500 | Buttons, badges |
 
-- Scale: 13, 15, 19 and 26px.
+- The scale follows the measurements published for Flow by a third party (16px body, 14px small, 500 for section headers). They are not official Google values.
+- Posts rendered as Instagram images still use Archivo, because that is content and not interface.
 - Labels in sentence case. No all caps, no monospace font, no metadata joined with " · ".
 
 ## Layout

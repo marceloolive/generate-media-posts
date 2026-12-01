@@ -19,7 +19,6 @@
   margin: 0;
   font-size: var(--text-26);
   font-weight: 700;
-  font-stretch: var(--width-expanded);
   line-height: 1.2;
   max-width: 24ch;
 }
@@ -46,7 +45,6 @@
 
 .steps li::before {
   content: counter(step);
-  font-stretch: var(--width-condensed);
   color: var(--lichen);
 }
 
@@ -111,7 +109,6 @@
 }
 
 .timecode {
-  font-stretch: var(--width-condensed);
   font-variant-numeric: tabular-nums;
   color: var(--lichen);
 }
@@ -207,7 +204,6 @@
 .cues th {
   text-align: left;
   font-weight: 500;
-  font-stretch: var(--width-condensed);
   color: var(--lichen);
   padding: 0 0.5rem 0.35rem 0;
 }

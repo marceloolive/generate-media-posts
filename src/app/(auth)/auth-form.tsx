@@ -3,7 +3,9 @@
 import { useActionState } from "react";
 
 import type { FormState } from "./actions";
-import styles from "./auth.module.css";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 type Field = {
   name: "name" | "email" | "password";
@@ -25,11 +27,12 @@ export function AuthForm({
   const [state, formAction, pending] = useActionState(action, undefined);
 
   return (
-    <form action={formAction} className={styles.form} noValidate>
+    <form action={formAction} className="grid gap-4" noValidate>
       {fields.map((f) => (
-        <label key={f.name} className={styles.field}>
-          <span>{f.label}</span>
-          <input
+        <div key={f.name} className="grid gap-1.5">
+          <Label htmlFor={f.name}>{f.label}</Label>
+          <Input
+            id={f.name}
             name={f.name}
             type={f.type}
             autoComplete={f.autoComplete}
@@ -38,20 +41,20 @@ export function AuthForm({
             aria-describedby={f.hint ? `${f.name}-hint` : undefined}
           />
           {f.hint && (
-            <small id={`${f.name}-hint`} className={styles.hint}>
+            <small id={`${f.name}-hint`} className="text-sm text-muted-foreground">
               {f.hint}
             </small>
           )}
-        </label>
+        </div>
       ))}
       {state?.error && (
-        <p className={styles.error} role="alert">
+        <p className="m-0 border-l-[3px] border-mulberry pl-3" role="alert">
           {state.error}
         </p>
       )}
-      <button type="submit" disabled={pending}>
+      <Button type="submit" disabled={pending}>
         {submitLabel}
-      </button>
+      </Button>
     </form>
   );
 }

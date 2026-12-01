@@ -2,11 +2,13 @@
 
 import { useActionState } from "react";
 
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
 import { getMessages, type Locale } from "@/i18n/messages";
 import type { Role } from "@/lib/auth/session";
 
 import { addMember, changeRole } from "./actions";
-import styles from "./settings.module.css";
 
 const ROLES: Role[] = ["admin", "approver", "editor"];
 
@@ -24,20 +26,20 @@ export function RoleForm({
   const t = getMessages(locale).members;
   const [state, action, pending] = useActionState(changeRole, undefined);
   return (
-    <form action={action} className={styles.roleForm}>
+    <form action={action} className="flex flex-wrap items-center gap-2">
       <input type="hidden" name="userId" value={userId} />
-      <select name="role" defaultValue={role} aria-label={`${t.role}: ${label}`}>
+      <NativeSelect name="role" defaultValue={role} aria-label={`${t.role}: ${label}`}>
         {ROLES.map((r) => (
           <option key={r} value={r}>
             {t.roles[r]}
           </option>
         ))}
-      </select>
-      <button type="submit" disabled={pending}>
+      </NativeSelect>
+      <Button type="submit" variant="outline" disabled={pending}>
         {t.changeRole}
-      </button>
+      </Button>
       {state?.message && (
-        <span role="status" className={state.ok ? styles.ok : styles.problem}>
+        <span role="status" className={state.ok ? "font-medium" : "border-l-[3px] border-mulberry pl-2.5"}>
           {state.message}
         </span>
       )}
@@ -53,40 +55,40 @@ export function AddMemberForm({ locale, minPassword }: { locale: Locale; minPass
   const keep = state?.ok ? undefined : state;
 
   return (
-    <form action={action} className={styles.addForm} key={state?.ok ? state.message : "form"}>
-      <h3>{t.add}</h3>
-      <p className={styles.muted}>{t.addLead}</p>
-      <label>
+    <form action={action} className="grid max-w-md gap-4 rounded-lg border bg-card p-5" key={state?.ok ? state.message : "form"}>
+      <h3 className="m-0 text-base font-medium">{t.add}</h3>
+      <p className="m-0 text-muted-foreground">{t.addLead}</p>
+      <label className="grid gap-1.5 font-medium">
         <span>{all.auth.name}</span>
-        <input name="name" autoComplete="off" required defaultValue={keep?.name} />
+        <Input name="name" autoComplete="off" required defaultValue={keep?.name} />
       </label>
-      <label>
+      <label className="grid gap-1.5 font-medium">
         <span>{all.auth.email}</span>
-        <input name="email" type="email" autoComplete="off" required defaultValue={keep?.email} />
+        <Input name="email" type="email" autoComplete="off" required defaultValue={keep?.email} />
       </label>
-      <label>
+      <label className="grid gap-1.5 font-medium">
         <span>{t.role}</span>
-        <select name="role" defaultValue={keep?.role ?? "approver"}>
+        <NativeSelect name="role" defaultValue={keep?.role ?? "approver"}>
           {ROLES.map((r) => (
             <option key={r} value={r}>
               {t.roles[r]}: {t.roleHelp[r]}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       </label>
-      <label>
+      <label className="grid gap-1.5 font-medium">
         <span>{t.temporaryPassword}</span>
-        <input name="password" type="password" autoComplete="new-password" required />
-        <small className={styles.muted}>{all.auth.passwordHint(minPassword)}</small>
+        <Input name="password" type="password" autoComplete="new-password" required />
+        <small className="font-normal text-muted-foreground">{all.auth.passwordHint(minPassword)}</small>
       </label>
       {state?.message && (
-        <p role="status" className={state.ok ? styles.ok : styles.problem}>
+        <p role="status" className={state.ok ? "font-medium" : "border-l-[3px] border-mulberry pl-2.5"}>
           {state.message}
         </p>
       )}
-      <button type="submit" disabled={pending}>
+      <Button type="submit" className="justify-self-start" disabled={pending}>
         {t.add}
-      </button>
+      </Button>
     </form>
   );
 }

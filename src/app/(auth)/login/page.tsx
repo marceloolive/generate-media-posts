@@ -6,7 +6,6 @@ import { getCurrentUser, hasAnyUser } from "@/lib/auth/session";
 
 import { login } from "../actions";
 import { AuthForm } from "../auth-form";
-import styles from "../auth.module.css";
 
 async function LoginContent() {
   if (!(await hasAnyUser())) redirect("/setup");
@@ -14,9 +13,9 @@ async function LoginContent() {
 
   const t = getMessages();
   return (
-    <div className={styles.panel}>
-      <h1 className={styles.title}>{t.appName}</h1>
-      <p className={styles.lead}>{t.auth.loginLead}</p>
+    <div className="mx-auto w-full max-w-sm">
+      <h1 className="mb-1.5 text-[1.625rem] leading-tight font-medium">{t.appName}</h1>
+      <p className="mb-6 max-w-[60ch] text-muted-foreground">{t.auth.loginLead}</p>
       <AuthForm
         action={login}
         submitLabel={t.auth.signIn}
@@ -36,7 +35,7 @@ async function LoginContent() {
 
 export default function LoginPage() {
   return (
-    <main className={styles.page}>
+    <main className="flex min-h-dvh items-center px-5 py-8">
       <Suspense fallback={null}>
         <LoginContent />
       </Suspense>
