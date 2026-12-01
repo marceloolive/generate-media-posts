@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildWeeks } from "./calendar";
+import { buildWeeks, dayKey, parseDayKey } from "./calendar";
 
 // Tuesday, December 1, 2026.
 const start = new Date(2026, 11, 1);
@@ -26,5 +26,19 @@ describe("buildWeeks", () => {
     const thursday = weeks[0][3];
     expect(thursday.date).toEqual(new Date(2026, 11, 3));
     expect(thursday.slots).toEqual([null, post]);
+  });
+});
+
+describe("dayKey and parseDayKey", () => {
+  it("round-trips a local date", () => {
+    const date = new Date(2026, 0, 5);
+    expect(dayKey(date)).toBe("2026-01-05");
+    expect(parseDayKey("2026-01-05")).toEqual(date);
+  });
+
+  it("rejects values that are not real dates", () => {
+    expect(parseDayKey("2026-02-30")).toBeNull();
+    expect(parseDayKey("tomorrow")).toBeNull();
+    expect(parseDayKey(undefined)).toBeNull();
   });
 });

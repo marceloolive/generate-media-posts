@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import { AppShell } from "@/components/shell/app-shell";
 import { getMessages } from "@/i18n/messages";
+import { requireUser } from "@/lib/auth/session";
 import { countWaiting, getAccount, listAccounts } from "@/lib/queries";
 
 import styles from "./loading.module.css";
@@ -32,6 +33,7 @@ async function Shell({
   params: Promise<{ handle: string }>;
   children: React.ReactNode;
 }) {
+  const user = await requireUser();
   const { handle } = await params;
   const account = await getAccount(handle);
   if (!account) notFound();
@@ -42,7 +44,7 @@ async function Shell({
   ]);
 
   return (
-    <AppShell account={account} accounts={accounts} waitingCount={waitingCount}>
+    <AppShell account={account} accounts={accounts} waitingCount={waitingCount} user={user}>
       {children}
     </AppShell>
   );

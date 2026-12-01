@@ -4,7 +4,7 @@
 
 Um estúdio para produzir conteúdo de Instagram em volume, para qualquer nicho, que você instala no seu próprio servidor. Ele planeja um calendário de 90 dias, gera os posts e os coloca numa fila de aprovação, para você ou sua equipe revisar rápido e em lote.
 
-> **Status: desenvolvimento inicial.** Já dá para instalar e navegar pela fila, pelo calendário e pelas etapas do Reels com dados de demonstração. Aprovar, gerar e publicar chegam nas próximas etapas. Ainda não use com contas reais.
+> **Status: desenvolvimento inicial.** Já dá para instalar, entrar com a sua equipe, aprovar e reprovar posts em lote e navegar pelo calendário e pelas etapas do Reels, tudo com dados de demonstração. Gerar com IA e publicar no Instagram chegam nas próximas etapas.
 
 ## Experimente
 
@@ -14,7 +14,7 @@ cd generate-media-posts
 docker compose up --build
 ```
 
-Abra http://localhost:3000. O app começa no modo demonstração, com três contas de exemplo. Veja [docs/installation.md](docs/installation.md) (em inglês) para configurações e desenvolvimento local.
+Abra http://localhost:3000 e crie a conta de administrador. O app começa no modo demonstração, com três contas de exemplo. Veja [docs/installation.md](docs/installation.md) (em inglês) para configurações e desenvolvimento local.
 
 ## O que ele faz
 
@@ -38,7 +38,7 @@ TypeScript, Next.js, PostgreSQL com Drizzle ORM, pg-boss para tarefas em segundo
 
 1. Fundação do projeto: repositório, política de segurança e guia de contribuição. **Pronto.**
 2. Esqueleto da aplicação com modo demonstração e dados de exemplo. **Pronto.**
-3. Fila de aprovação e calendário.
+3. Login, fila de aprovação e calendário. **Pronto.**
 4. Conexão com o Instagram e publicação.
 5. Geração com IA e o ciclo de reprovação.
 6. Etapas do Reels.

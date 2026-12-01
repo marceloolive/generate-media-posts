@@ -54,6 +54,51 @@ export const stageStatus = pgEnum("stage_status", [
   "rejected",
 ]);
 
+export const userRole = pgEnum("user_role", ["admin", "approver", "editor"]);
+
+/**
+ * People who use this installation.
+ * - admin: everything, including members and accounts
+ * - approver: approves and rejects posts
+ * - editor: views, comments and uploads audio, but cannot approve
+ */
+export const users = pgTable("users", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  /** Stored in lower case. */
+  email: text("email").notNull().unique(),
+  passwordHash: text("password_hash").notNull(),
+  role: userRole("role").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Login sessions. Only a SHA-256 hash of the cookie token is stored. */
+export const sessions = pgTable(
+  "sessions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tokenHash: text("token_hash").notNull().unique(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("sessions_user").on(t.userId)],
+);
+
+/** Used to slow down password guessing. */
+export const loginAttempts = pgTable(
+  "login_attempts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    email: text("email").notNull(),
+    succeeded: boolean("succeeded").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("login_attempts_email_time").on(t.email, t.createdAt)],
+);
+
 export const accounts = pgTable("accounts", {
   id: uuid("id").primaryKey().defaultRandom(),
   handle: text("handle").notNull().unique(),
@@ -101,6 +146,8 @@ export const posts = pgTable(
     }),
     status: postStatus("status").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    /** Last status change. */
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
     uniqueIndex("posts_account_slot").on(t.accountId, t.scheduledAt),
@@ -140,8 +187,12 @@ export const reviews = pgTable(
       onDelete: "set null",
     }),
     note: text("note"),
+    /** Kept as text so the record survives if the person is removed. */
     authorName: text("author_name").notNull(),
+    reviewerId: uuid("reviewer_id").references(() => users.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    /** Set when the decision was undone within the undo window. The row is kept. */
+    undoneAt: timestamp("undone_at", { withTimezone: true }),
   },
   (t) => [index("reviews_post_version").on(t.postVersionId)],
 );

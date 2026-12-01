@@ -1,0 +1,142 @@
+.page {
+  flex: 1;
+  min-width: 0;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1.5rem;
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.header p {
+  margin: 0;
+  color: var(--lichen);
+}
+
+.header p:first-of-type {
+  color: var(--petrol);
+  font-weight: 600;
+}
+
+.header a {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(16rem, 26rem) minmax(0, 1fr);
+  gap: 2rem;
+  padding: 1.5rem 1.25rem;
+}
+
+.preview {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  justify-items: center;
+}
+
+.decide {
+  margin-top: 1rem;
+  justify-self: stretch;
+  padding: 0.6rem 0.9rem;
+  border-radius: var(--radius-button);
+  background: var(--petrol);
+  color: var(--ice);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+.content {
+  max-width: 44rem;
+}
+
+.content details {
+  margin-bottom: 0.75rem;
+}
+
+.content summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.hook {
+  margin: 0 0 0.5rem;
+  font-size: var(--text-26);
+  font-weight: 700;
+  font-stretch: var(--width-expanded);
+  line-height: 1.2;
+  max-width: 24ch;
+}
+
+.before {
+  margin: 0 0 1.25rem;
+  color: var(--lichen);
+}
+
+.text {
+  white-space: pre-line;
+  max-width: 70ch;
+}
+
+.historyTitle {
+  margin: 1.75rem 0 0.5rem;
+  font-size: var(--text-19);
+}
+
+/* History is a real sequence: newest version first. */
+.history {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history > li {
+  padding: 0.25rem 0 0.25rem 0.75rem;
+  border-left: 2px solid var(--line);
+}
+
+.history > li[aria-current="true"] {
+  border-left-color: var(--petrol);
+}
+
+.event {
+  display: grid;
+  grid-template-columns: 1.25rem 1fr;
+  column-gap: 0.5rem;
+  align-items: baseline;
+  padding: 0.35rem 0;
+}
+
+.event > span {
+  align-self: center;
+}
+
+.event p {
+  margin: 0;
+  grid-column: 2;
+}
+
+.event[data-undone] {
+  color: var(--lichen);
+}
+
+.event[data-undone] > span {
+  opacity: 0.4;
+}
+
+.note {
+  max-width: 70ch;
+}
+
+@media (max-width: 900px) {
+  .body {
+    grid-template-columns: 1fr;
+  }
+}
