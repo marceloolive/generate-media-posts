@@ -7,12 +7,13 @@ import { getLocale, getMessages } from "@/i18n/messages";
 import { requireUser } from "@/lib/auth/session";
 import { linkExpiry, longSlotLabel } from "@/lib/format";
 import { signMedia } from "@/lib/instagram/media-token";
+import { getVoiceKey } from "@/lib/elevenlabs/settings";
 import { cuesFor, getMedia, type MediaKind } from "@/lib/reels/pipeline";
 import { getAccount, getPostDetail, getReelsStages } from "@/lib/queries";
 
 import Loading from "../../loading";
 import styles from "./studio.module.css";
-import { AudioUpload, CueEditor, RenderAgain } from "./studio-forms";
+import { AudioUpload, CueEditor, GenerateNarration, RenderAgain } from "./studio-forms";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PREVIEW_LINK_MS = 2 * 60 * 60 * 1000;
@@ -42,14 +43,17 @@ async function ReelStudioContent({ params }: { params: Promise<{ handle: string;
   const s = t.reelsStudio;
   const locale = getLocale();
   const version = detail.versions[0];
-  const [stages, silent, narration, music, finalVideo, cues] = await Promise.all([
+  const [stages, silent, narration, music, finalVideo, cues, voiceKey] = await Promise.all([
     getReelsStages(postId),
     getMedia(postId, "silent_video"),
     getMedia(postId, "narration"),
     getMedia(postId, "music"),
     getMedia(postId, "final_video"),
     cuesFor(postId),
+    getVoiceKey(),
   ]);
+  const canNarrate = Boolean(voiceKey && account.voiceId);
+  const voiceError = stages.audio?.error?.startsWith("voice_") ? stages.audio.error.slice(6) : null;
   const expiresAt = linkExpiry(PREVIEW_LINK_MS);
   const live = !account.isDemo && detail.status === "approved";
   const current = REELS_STAGES.findIndex((stage) => stages[stage]?.status !== "done");
@@ -107,6 +111,25 @@ async function ReelStudioContent({ params }: { params: Promise<{ handle: string;
         <h2>{s.audio}</h2>
         {narration && <p className={styles.muted}>{s.narration}: {s.current(narration.durationMs / 1000)}</p>}
         {music && <p className={styles.muted}>{s.music}: {s.current(music.durationMs / 1000)}</p>}
+        {live &&
+          (canNarrate ? (
+            <>
+              <p className={styles.muted}>{s.narrationWith(account.voiceName ?? "")}</p>
+              <GenerateNarration
+                locale={locale}
+                handle={handle}
+                postId={postId}
+                working={stages.audio?.status === "working"}
+              />
+            </>
+          ) : (
+            <p className={styles.muted}>
+              {s.voiceSetup}{" "}
+              <Link href={`/accounts/${handle}/integrations#elevenlabs`}>{t.nav.integrations}</Link>
+            </p>
+          ))}
+        {voiceError && <p className={styles.problem}>{t.voice.errors[voiceError] ?? t.voice.errors.unexpected}</p>}
+        {live && <p className={styles.muted}>{s.orUpload}</p>}
         {live && (
           <div className={styles.uploads}>
             <AudioUpload locale={locale} handle={handle} postId={postId} kind="narration" label={s.narration} hint={s.narrationHint} />

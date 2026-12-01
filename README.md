@@ -22,7 +22,7 @@ Open http://localhost:3000 and create the admin account. It starts in demo mode,
 - **Plans a 90-day calendar** with two posts a day. Each post has a format (carousel, single image or Reels), a hook, a content line and a status.
 - **Generates posts** with an AI provider you choose, using your own API key.
 - **Approval queue:** approve or reject posts one by one or in batches, from the keyboard or your phone. A rejected post goes back for a new version, together with your note.
-- **Reels pipeline:** script, video without audio, audio upload, synced captions and final video.
+- **Reels pipeline:** script, video without audio, narration (generated with ElevenLabs or uploaded), synced captions and final video.
 - **Works for any niche:** content lines, rejection reasons, tone and posting times are set per account.
 - **Demo mode:** a fresh installation opens with sample accounts and posts, so you can try everything before connecting Instagram.
 
@@ -48,6 +48,7 @@ TypeScript, Next.js, PostgreSQL with Drizzle ORM, pg-boss for background jobs, f
 | Document | What it covers |
 |---|---|
 | [docs/installation.md](docs/installation.md) | Install with Docker Compose, settings, local development |
+| [docs/integrations.md](docs/integrations.md) | Claude, Instagram and ElevenLabs, all set up in Integrações |
 | [docs/ai.md](docs/ai.md) | Set up AI generation: encryption key, API key, models, how posts are written |
 | [docs/meta-instagram.md](docs/meta-instagram.md) | Create the Meta app, connect Instagram, how publishing works |
 | [docs/reels.md](docs/reels.md) | The Reels stages: script, video, audio, captions, final video |

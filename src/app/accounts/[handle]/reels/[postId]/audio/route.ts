@@ -84,6 +84,8 @@ export async function POST(
   });
 
   if (kind === "narration") {
+    // Timing made for another narration no longer fits: start again from the script.
+    await getDb().update(posts).set({ reelsCues: null }).where(eq(posts.id, postId));
     await setStage(postId, "audio", "done");
     // The team now checks the timing of the text against the narration.
     await setStage(postId, "captions", "needs_person");

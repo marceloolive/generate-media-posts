@@ -30,6 +30,7 @@ The rules below describe how the project is built. Some of them arrive together 
 
 - Login, roles and the audit record of approvals are in place.
 - The AI provider key is stored encrypted (AES-256-GCM) with `ENCRYPTION_KEY`, which lives only in the environment. Only admins can change it, and only its last 4 characters are ever shown.
+- The ElevenLabs key is stored encrypted the same way, and only admins can change it.
 - Instagram access tokens are stored encrypted the same way. Only admins connect or disconnect accounts, and the login uses a single-use `state` value checked against an `HttpOnly` cookie.
 - Post images are served only through links signed with a key derived from `ENCRYPTION_KEY`, which expire after 2 hours.
 - Meta's deauthorize and data deletion callbacks are verified with the app secret (HMAC-SHA256) before any data is deleted.

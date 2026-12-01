@@ -14,7 +14,7 @@ Estúdio de Conteúdo writes posts with Claude, from Anthropic. Each installatio
 
 2. **Create an Anthropic API key** at [console.anthropic.com](https://console.anthropic.com/).
 
-3. **Save it in the app.** Sign in as an admin, open **Contas**, and under **Provedor de IA** paste the key, choose a model and click **Salvar e testar**. The app checks the key before saving it. Afterwards only its last 4 characters are shown.
+3. **Save it in the app.** Sign in as an admin, open **Integrações**, and in the **Claude (Anthropic)** card paste the key, choose a model and click **Salvar e testar**. The app checks the key before saving it. Afterwards only its last 4 characters are shown.
 
    You can also set `ANTHROPIC_API_KEY` in the environment instead. A key saved in the app takes precedence.
 
@@ -61,6 +61,6 @@ Posts use visual templates: the text of the cover and slides set on the account'
 
 **"Falta a variável ENCRYPTION_KEY no servidor."** Follow step 1 above.
 
-**"A chave do provedor de IA foi recusada."** The key was revoked or mistyped. Save a new one in **Contas**.
+**"A chave do provedor de IA foi recusada."** The key was revoked or mistyped. Save a new one in **Integrações**.
 
 **Posts stay in "Gerando".** Check the server logs for lines starting with `[jobs]` or `[generate-post]`. The workers start with the server; if the database was unreachable at startup, restart the app.

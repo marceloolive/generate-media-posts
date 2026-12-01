@@ -10,6 +10,7 @@ Browser ──► Next.js app (server components) ──► PostgreSQL
                      └── background jobs (pg-boss) ─┘
                                  │
                                  ├──► Claude API (post generation)
+                                 ├──► ElevenLabs API (Reels narration)
                                  └──► Instagram API (publishing)
                                           │
               signed image links ◄────────┘ (Instagram downloads /media/<token>.jpg)
@@ -30,6 +31,8 @@ Browser ──► Next.js app (server components) ──► PostgreSQL
 | `src/lib/jobs/` | Background jobs: the queue (`boss.ts`), the worker and the generation job. |
 | `src/lib/instagram/` | Instagram: the API client (`graph.ts`), connections and token storage, the Meta app settings, signed image links, the JPEG renderer and Meta's signed requests. |
 | `src/lib/jobs/publish-post.ts` | Publishing: picks due posts, publishes one safely, refreshes tokens. |
+| `src/lib/elevenlabs/` | ElevenLabs: the API client, settings, and narration with captions timed from the voice. |
+| `src/app/accounts/[handle]/integrations/` | The Integrações screen: Claude, Instagram and ElevenLabs. |
 | `src/lib/reels/` | Reels: cue timing, rendering with ffmpeg, and the production stages. See [reels.md](reels.md). |
 | `src/lib/storage.ts` | Files on disk under `STORAGE_DIR`: uploaded audio and rendered videos. |
 | `src/lib/crypto.ts` | Encryption of secrets at rest. |

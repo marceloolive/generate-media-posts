@@ -2,7 +2,7 @@
 
 Estúdio de Conteúdo runs on your own machine or server. A new installation opens in **demo mode**: three sample accounts from different niches, with 90 days of sample posts. Nothing is published.
 
-> The project is in early development. Today you can sign in, create your accounts, generate posts with AI, review them in the queue (approve, reject, batch, undo), browse the calendar and the Reels pipeline, and connect Instagram and publish approved posts on schedule, including Reels with narration. Guides: [ai.md](ai.md) for AI generation, [meta-instagram.md](meta-instagram.md) for Instagram, [reels.md](reels.md) for Reels.
+> The project is in early development. Today you can sign in, create your accounts, generate posts with AI, review them in the queue (approve, reject, batch, undo), browse the calendar and the Reels pipeline, and connect Instagram and publish approved posts on schedule, including Reels narrated with ElevenLabs. All services are set up in **Integrações** ([integrations.md](integrations.md)). Guides: [ai.md](ai.md) for AI generation, [meta-instagram.md](meta-instagram.md) for Instagram, [reels.md](reels.md) for Reels.
 
 ## With Docker Compose (recommended)
 
@@ -34,6 +34,7 @@ Create a `.env` file next to `docker-compose.yml` to change the defaults:
 | `TZ` | `America/Sao_Paulo` | Time zone of the posting calendar. |
 | `ENCRYPTION_KEY` | none | Required to save the AI provider key. Generate with `openssl rand -base64 32` and keep a copy. See [ai.md](ai.md). |
 | `APP_URL` | none | The app's public `https` address. Needed to connect Instagram and publish. See [meta-instagram.md](meta-instagram.md). |
+| `ELEVENLABS_API_KEY` | none | Optional. An ElevenLabs key for Reels narration, when none is saved in the app. |
 | `STORAGE_DIR` | `./storage` | Where uploaded audio and rendered videos are kept. Docker uses the `app-storage` volume. |
 | `META_APP_ID`, `META_APP_SECRET` | none | Optional. Your Meta app, when it is not saved in the app. |
 | `ANTHROPIC_API_KEY` | none | Optional. An Anthropic key to use when none is saved in the app. |

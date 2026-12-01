@@ -22,7 +22,7 @@ APP_URL=https://studio.example.com
 
 1. Go to [developers.facebook.com/apps](https://developers.facebook.com/apps) and create an app.
 2. Add the **Instagram** product, and choose **API setup with Instagram login**.
-3. In **Business login settings**, paste the three addresses that the studio shows under **Contas → App da Meta**:
+3. In **Business login settings**, paste the three addresses that the studio shows under **Integrações → Instagram (Meta) → App da Meta**:
    - **OAuth redirect URI:** `APP_URL/auth/instagram/callback`
    - **Deauthorize callback URL:** `APP_URL/api/meta/deauthorize`
    - **Data deletion request URL:** `APP_URL/api/meta/data-deletion`
@@ -33,13 +33,13 @@ Accounts that have a role on the app can be connected without App Review. To con
 
 ## 3. Save the app in the studio
 
-As an admin, open **Contas → App da Meta**, paste the app ID and secret, and save. The secret is encrypted and never shown again.
+As an admin, open **Integrações**, and in the **Instagram (Meta)** card under **App da Meta**, paste the app ID and secret, and save. The secret is encrypted and never shown again.
 
 `META_APP_ID` and `META_APP_SECRET` in the environment work too. Values saved in the app take precedence.
 
 ## 4. Connect each account
 
-Open the account in **Contas**. Under **Instagram**, click **Conectar com o Instagram**, log in with the professional account and allow access. You come back to the studio with the account connected.
+Open **Integrações**. In the **Instagram (Meta)** card, find the account and click **Conectar com o Instagram**, log in with the professional account and allow access. You come back to the studio with the account connected.
 
 The app asks only for `instagram_business_basic` (profile) and `instagram_business_content_publish` (publishing).
 
@@ -63,7 +63,7 @@ Instagram access lasts 60 days. The app refreshes it automatically every day for
 
 ## Removing access
 
-- **Desconectar** in **Contas** deletes the token from the studio.
+- **Desconectar** in **Integrações** deletes the token from the studio.
 - If someone removes the app from Instagram, Meta calls the deauthorize and data deletion addresses. The studio checks Meta's signature and deletes that account's connection and token. Posts made by the team are kept.
 
 ## Troubleshooting

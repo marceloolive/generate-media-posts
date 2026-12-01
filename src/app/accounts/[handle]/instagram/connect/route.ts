@@ -15,7 +15,7 @@ import { CALLBACK_PATH, OAUTH_STATE_COOKIE, appUrl, getMetaApp } from "@/lib/ins
 export async function GET(request: NextRequest, { params }: { params: Promise<{ handle: string }> }) {
   const { handle } = await params;
   const back = (status: string) =>
-    NextResponse.redirect(new URL(`/accounts/${handle}/settings?instagram=${status}`, request.url));
+    NextResponse.redirect(new URL(`/accounts/${handle}/integrations?instagram=${status}`, request.url));
 
   const user = await getCurrentUser();
   if (!user) return NextResponse.redirect(new URL("/login", request.url));
