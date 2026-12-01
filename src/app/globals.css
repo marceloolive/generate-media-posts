@@ -1,0 +1,103 @@
+/*
+ * Design tokens from docs/design.md.
+ * Status colors are only for status marks, never for buttons or decoration.
+ */
+:root {
+  --ice: #eef1f2;
+  --petrol: #0f3a40;
+  --lichen: #6f8287;
+  --signal: #f5821f;
+  --mulberry: #b3215c;
+  --leaf: #2f9e6a;
+
+  /* Derived neutrals: Petrol at low opacity over Ice, for lines and surfaces. */
+  --line: rgb(15 58 64 / 0.14);
+  --surface: #f7f9f9;
+  --hover: rgb(15 58 64 / 0.06);
+
+  --status-waiting: var(--signal);
+  --status-approved: var(--petrol);
+  --status-rejected: var(--mulberry);
+  --status-published: var(--leaf);
+  --status-generating: var(--lichen);
+
+  --font: var(--font-archivo), system-ui, sans-serif;
+
+  /* Archivo width axis: each width has a job (see design.md). */
+  --width-condensed: 75%;
+  --width-normal: 100%;
+  --width-expanded: 125%;
+
+  --text-13: 0.8125rem;
+  --text-15: 0.9375rem;
+  --text-19: 1.1875rem;
+  --text-26: 1.625rem;
+
+  --radius-preview: 8px;
+  --radius-button: 6px;
+
+  --rail-width: 76px;
+}
+
+/* Each status mark reads its color from --status-color. */
+[data-status="waiting"] {
+  --status-color: var(--status-waiting);
+}
+[data-status="approved"] {
+  --status-color: var(--status-approved);
+}
+[data-status="rejected"] {
+  --status-color: var(--status-rejected);
+}
+[data-status="published"] {
+  --status-color: var(--status-published);
+}
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--ice);
+  color: var(--petrol);
+  font-family: var(--font);
+  font-size: var(--text-15);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--petrol);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

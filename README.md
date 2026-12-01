@@ -4,7 +4,17 @@
 
 A self-hosted studio for producing Instagram content in volume, for any niche. It plans a 90-day calendar, generates posts, and puts them in an approval queue so you or your team can review them fast and in batches.
 
-> **Status: early development.** The design is approved ([docs/design.md](docs/design.md)). The application code does not exist yet, so there is nothing to install. Watch or star the repository to follow progress.
+> **Status: early development.** You can install it and browse the queue, the calendar and the Reels pipeline with demo data. Approving, generating and publishing arrive in the next steps. Do not use it with real accounts yet.
+
+## Try it
+
+```bash
+git clone https://github.com/marceloolive/generate-media-posts.git
+cd generate-media-posts
+docker compose up --build
+```
+
+Open http://localhost:3000. It starts in demo mode, with three sample accounts. See [docs/installation.md](docs/installation.md) for settings and local development.
 
 ## What it does
 
@@ -20,14 +30,14 @@ A self-hosted studio for producing Instagram content in volume, for any niche. I
 
 Creators, small businesses and social media managers who handle one or many accounts, in teams of one to five people.
 
-## Planned stack
+## Stack
 
-TypeScript, Next.js, PostgreSQL, pg-boss for background jobs, ffmpeg for Reels, and Docker Compose for installation. The decisions behind the stack will be recorded in `docs/decisions/`.
+TypeScript, Next.js, PostgreSQL with Drizzle ORM, pg-boss for background jobs, ffmpeg for Reels, and Docker Compose for installation. See [docs/decisions/0001-stack.md](docs/decisions/0001-stack.md) for why.
 
 ## Roadmap
 
-1. Project foundation: repository, security policy, contribution guide. **In progress.**
-2. Application skeleton with demo mode and sample data.
+1. Project foundation: repository, security policy, contribution guide. **Done.**
+2. Application skeleton with demo mode and sample data. **Done.**
 3. Approval queue and calendar.
 4. Instagram connection and publishing.
 5. AI generation and the rejection loop.
@@ -37,16 +47,17 @@ TypeScript, Next.js, PostgreSQL, pg-boss for background jobs, ffmpeg for Reels, 
 
 | Document | What it covers |
 |---|---|
+| [docs/installation.md](docs/installation.md) | Install with Docker Compose, settings, local development |
+| [docs/architecture.md](docs/architecture.md) | How the code is organized, data model, rendering |
 | [docs/design.md](docs/design.md) | Approved design plan: palette, type, screens and principles |
+| [docs/decisions/](docs/decisions/) | Records of technical decisions |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute |
 | [SECURITY.md](SECURITY.md) | How to report a vulnerability, and how the project handles secrets |
 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Community standards |
 
-Installation, Meta app setup, AI provider setup, deployment and architecture guides will be added as the code is written.
+Guides for the Meta app, the AI provider and deployment will be added with those features.
 
 ## Use it for your own project
-
-Once the first release is out, you will be able to:
 
 - **Install it:** run it with Docker Compose on your machine or server.
 - **Fork it:** adapt it and send improvements back.

@@ -24,6 +24,13 @@ Please give us a reasonable time to fix the problem before disclosing it publicl
 
 The project has no release yet. Once releases start, only the latest minor version will receive security fixes.
 
+## Current state
+
+The rules below describe how the project is built. Some of them arrive together with the features they protect. Until the first release:
+
+- **There is no login yet.** Anyone who can reach the app can see it. Run it only on your own machine or a private network, never on the public internet.
+- The app does not connect to Instagram or to any AI provider yet, and it stores no tokens or keys. It holds only demo data.
+
 ## How the project handles secrets
 
 These rules apply to every contribution. A pull request that breaks one of them will not be merged.

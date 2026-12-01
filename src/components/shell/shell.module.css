@@ -1,0 +1,176 @@
+.frame {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Demo bar: Petrol with Ice text. Not a status color (see design.md). */
+.demoBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding: 0.6rem 1.25rem;
+  background: var(--petrol);
+  color: var(--ice);
+}
+
+.demoBar p {
+  margin: 0;
+}
+
+.demoAction {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: help;
+}
+
+.body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.rail {
+  width: var(--rail-width);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 0.5rem;
+  border-right: 1px solid var(--line);
+  font-stretch: var(--width-condensed);
+  font-size: var(--text-13);
+}
+
+.railItem {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0.5rem 0.5rem;
+  border-radius: var(--radius-button);
+  text-decoration: none;
+  color: var(--lichen);
+}
+
+.railItem:hover {
+  background: var(--hover);
+  color: var(--petrol);
+}
+
+.railItem[aria-current="page"] {
+  color: var(--petrol);
+  font-weight: 600;
+  background: var(--hover);
+}
+
+.railCount {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--petrol);
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.switcher {
+  position: relative;
+}
+
+.switcher summary {
+  list-style: none;
+  cursor: pointer;
+  font-weight: 600;
+  padding: 0.3rem 0.6rem;
+  margin-left: -0.6rem;
+  border-radius: var(--radius-button);
+}
+
+.switcher summary::-webkit-details-marker {
+  display: none;
+}
+
+.switcher summary::after {
+  content: " ▾";
+  color: var(--lichen);
+}
+
+.switcher summary:hover {
+  background: var(--hover);
+}
+
+.switcher ul {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 4px);
+  left: -0.6rem;
+  min-width: 16rem;
+  margin: 0;
+  padding: 0.35rem;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-preview);
+  box-shadow: 0 8px 24px rgb(15 58 64 / 0.12);
+}
+
+.switcher a {
+  display: flex;
+  flex-direction: column;
+  padding: 0.45rem 0.6rem;
+  border-radius: var(--radius-button);
+  text-decoration: none;
+}
+
+.switcher a:hover {
+  background: var(--hover);
+}
+
+.switcher a[aria-current="true"] {
+  font-weight: 600;
+}
+
+.switcherName {
+  font-size: var(--text-13);
+  color: var(--lichen);
+  font-weight: 400;
+}
+
+/* Phones: the rail becomes a bottom bar within thumb reach. */
+@media (max-width: 767px) {
+  .body {
+    flex-direction: column-reverse;
+  }
+
+  .rail {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    width: auto;
+    flex-direction: row;
+    justify-content: space-around;
+    padding: 0.35rem;
+    border-right: 0;
+    border-top: 1px solid var(--line);
+    background: var(--ice);
+  }
+
+  .railItem {
+    align-items: center;
+    flex: 1;
+  }
+}

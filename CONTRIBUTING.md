@@ -2,7 +2,7 @@
 
 Thanks for your interest in Estúdio de Conteúdo. This guide explains how to propose changes.
 
-The project is in early development and the application code does not exist yet. Local setup instructions will be added here together with the first code.
+The project is in early development. To run it locally, follow the "For development" section of [docs/installation.md](docs/installation.md). Read [docs/architecture.md](docs/architecture.md) to find your way around the code.
 
 ## Before you start
 
@@ -22,9 +22,10 @@ The project is in early development and the application code does not exist yet.
 1. Fork the repository and create a branch from `main` with a short descriptive name, such as `fix-queue-undo` or `add-feed-view`.
 2. Keep each pull request focused on one change.
 3. Write commit messages in English, in the imperative ("Add batch approval", not "Added batch approval").
-4. Add or update tests for the behavior you change.
-5. Update the documentation when behavior, configuration or setup changes.
-6. Open the pull request and fill in the template.
+4. Add or update tests for the behavior you change. Before opening the pull request, run `pnpm lint`, `pnpm typecheck` and `pnpm test`.
+5. If you change `src/db/schema.ts`, run `pnpm db:generate` and commit the new migration in `drizzle/`.
+6. Update the documentation when behavior, configuration or setup changes.
+7. Open the pull request and fill in the template.
 
 ## Rules for secrets and test data
 
@@ -36,7 +37,7 @@ The project is in early development and the application code does not exist yet.
 
 The interface is available in Portuguese and English. When you add or change interface text:
 
-- Add it in both languages.
+- Add it in both languages, in `src/i18n/messages.ts`.
 - Use plain words and sentence case.
 - Name buttons by what they do ("Approve", "Reconnect"), and reuse the same word in the confirmation ("Approved").
 

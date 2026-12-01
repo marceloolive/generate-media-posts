@@ -1,0 +1,160 @@
+import {
+  boolean,
+  index,
+  integer,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
+
+export const postFormat = pgEnum("post_format", ["carousel", "image", "reels"]);
+
+/**
+ * Where a post is in its life cycle.
+ * - generating: a version is being created (first time or after a rejection)
+ * - waiting: the latest version waits for an approver
+ * - approved: approved and scheduled
+ * - rejected: rejected; a new version will be generated
+ * - published: live on Instagram
+ */
+export const postStatus = pgEnum("post_status", [
+  "generating",
+  "waiting",
+  "approved",
+  "rejected",
+  "published",
+]);
+
+export const reviewDecision = pgEnum("review_decision", ["approved", "rejected"]);
+
+export const reelsStage = pgEnum("reels_stage", [
+  "script",
+  "silent_video",
+  "audio",
+  "captions",
+  "final_video",
+]);
+
+/**
+ * - pending: not started
+ * - working: automatic work in progress
+ * - needs_person: waiting for someone (for example, an audio upload)
+ * - done: finished
+ * - rejected: rejected at this stage
+ */
+export const stageStatus = pgEnum("stage_status", [
+  "pending",
+  "working",
+  "needs_person",
+  "done",
+  "rejected",
+]);
+
+export const accounts = pgTable("accounts", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  handle: text("handle").notNull().unique(),
+  displayName: text("display_name").notNull(),
+  /** Sample accounts exist only in demo mode and never publish. */
+  isDemo: boolean("is_demo").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const contentLines = pgTable(
+  "content_lines",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    accountId: uuid("account_id")
+      .notNull()
+      .references(() => accounts.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+  },
+  (t) => [uniqueIndex("content_lines_account_name").on(t.accountId, t.name)],
+);
+
+export const rejectionReasons = pgTable(
+  "rejection_reasons",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    accountId: uuid("account_id")
+      .notNull()
+      .references(() => accounts.id, { onDelete: "cascade" }),
+    label: text("label").notNull(),
+  },
+  (t) => [uniqueIndex("rejection_reasons_account_label").on(t.accountId, t.label)],
+);
+
+export const posts = pgTable(
+  "posts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    accountId: uuid("account_id")
+      .notNull()
+      .references(() => accounts.id, { onDelete: "cascade" }),
+    scheduledAt: timestamp("scheduled_at", { withTimezone: true }).notNull(),
+    format: postFormat("format").notNull(),
+    contentLineId: uuid("content_line_id").references(() => contentLines.id, {
+      onDelete: "set null",
+    }),
+    status: postStatus("status").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("posts_account_slot").on(t.accountId, t.scheduledAt),
+    index("posts_account_status").on(t.accountId, t.status),
+  ],
+);
+
+export const postVersions = pgTable(
+  "post_versions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    postId: uuid("post_id")
+      .notNull()
+      .references(() => posts.id, { onDelete: "cascade" }),
+    version: integer("version").notNull(),
+    hook: text("hook").notNull(),
+    caption: text("caption").notNull(),
+    hashtags: text("hashtags").notNull().default(""),
+    altText: text("alt_text").notNull().default(""),
+    /** Number of slides for carousels; 1 for images and Reels. */
+    slideCount: integer("slide_count").notNull().default(1),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("post_versions_post_version").on(t.postId, t.version)],
+);
+
+/** Every approval and rejection, kept as the audit record. */
+export const reviews = pgTable(
+  "reviews",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    postVersionId: uuid("post_version_id")
+      .notNull()
+      .references(() => postVersions.id, { onDelete: "cascade" }),
+    decision: reviewDecision("decision").notNull(),
+    reasonId: uuid("reason_id").references(() => rejectionReasons.id, {
+      onDelete: "set null",
+    }),
+    note: text("note"),
+    authorName: text("author_name").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("reviews_post_version").on(t.postVersionId)],
+);
+
+export const reelsStages = pgTable(
+  "reels_stages",
+  {
+    postId: uuid("post_id")
+      .notNull()
+      .references(() => posts.id, { onDelete: "cascade" }),
+    stage: reelsStage("stage").notNull(),
+    status: stageStatus("status").notNull().default("pending"),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.postId, t.stage] })],
+);

@@ -1,0 +1,39 @@
+# Runs Estúdio de Conteúdo and its PostgreSQL database.
+#
+#   docker compose up --build
+#
+# Then open http://localhost:3000. A new installation opens in demo mode.
+# Settings come from .env (see .env.example); the defaults below are for local use only.
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: estudio
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-estudio}
+      POSTGRES_DB: estudio
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    # The database is not published to the host; only the app can reach it.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U estudio -d estudio"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://estudio:${POSTGRES_PASSWORD:-estudio}@db:5432/estudio
+      APP_LOCALE: ${APP_LOCALE:-pt-BR}
+      TZ: ${TZ:-America/Sao_Paulo}
+    ports:
+      - "${APP_PORT:-3000}:3000"
+
+volumes:
+  db-data:

@@ -4,4 +4,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
-  # Add the npm ecosystem here when package.json is created.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
