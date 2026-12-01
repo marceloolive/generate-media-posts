@@ -4,10 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { getMessages, type Locale } from "@/i18n/messages";
+import { cn } from "@/lib/utils";
 
 import { approvePosts, rejectPost, undoReviews, type DecisionResult } from "./actions";
-import styles from "./queue.module.css";
 
 export type QueueListItem = {
   id: string;
@@ -226,63 +230,67 @@ export function QueueView({
     return () => window.removeEventListener("keydown", onKey);
   }, [items, selectedId, selection, rejecting, go, toggle, approve, openReject]);
 
+  const kbd = "ml-1 font-normal opacity-75";
+
   return (
     <main
-      className={styles.queue}
+      className="group/q grid min-h-0 flex-1 max-md:block min-[768px]:grid-cols-[minmax(13rem,16rem)_1fr] min-[1101px]:grid-cols-[minmax(14rem,18rem)_minmax(16rem,1fr)_minmax(18rem,24rem)]"
       data-has-selection={hasSelectionParam ? "true" : "false"}
       data-approving={approving ? "true" : undefined}
       aria-busy={pending}
     >
-      <h1 className="visually-hidden">{t.title}</h1>
+      <h1 className="sr-only">{t.title}</h1>
 
-      <section className={styles.list} aria-label={t.waitingCount(items.length)}>
-        <p className={styles.listHeading}>{t.waitingCount(items.length)}</p>
-        <ol>
+      <section
+        className="overflow-y-auto border-r p-4 max-md:border-r-0 max-md:group-data-[has-selection=true]/q:hidden"
+        aria-label={t.waitingCount(items.length)}
+      >
+        <p className="mb-3 px-1 font-medium">{t.waitingCount(items.length)}</p>
+        <ol className="m-0 grid list-none gap-2 p-0">
           {items.map((item) => (
-            <li key={item.id} className={styles.listRow}>
-              <input
-                type="checkbox"
-                className={styles.check}
+            <li key={item.id} className="relative">
+              <Checkbox
+                className="absolute top-3.5 right-3.5 z-1"
                 checked={selection.has(item.id)}
-                onChange={() => toggle(item.id)}
+                onCheckedChange={() => toggle(item.id)}
                 aria-label={`${t.select}: ${item.hook}`}
               />
               <Link
                 href={`?post=${item.id}`}
-                className={styles.listItem}
+                className="grid gap-1.5 rounded-lg border border-transparent p-3.5 pr-10 no-underline hover:bg-accent aria-[current=true]:border-border aria-[current=true]:bg-card"
                 aria-current={item.id === selectedId ? "true" : undefined}
                 scroll={false}
                 replace
               >
-                <span className={styles.listMeta}>
+                <span className="flex gap-1.5 text-sm text-muted-foreground tabular-nums">
                   <span aria-hidden="true">{GLYPH[item.format]}</span>
                   <span>{item.slot}</span>
                 </span>
-                <span className={styles.listHook}>{item.hook}</span>
-                <span className={styles.listStrip} aria-hidden="true" />
+                <span className="mb-1.5 line-clamp-2 leading-snug">{item.hook}</span>
+                <span className="block h-1 rounded-[2px] bg-(--status-waiting)" aria-hidden="true" />
               </Link>
             </li>
           ))}
         </ol>
 
         {selection.size > 0 && (
-          <div className={styles.batch}>
-            <p>{t.selectedCount(selection.size)}</p>
+          <div className="sticky bottom-0 mt-3 grid gap-1.5 rounded-lg border bg-card p-3">
+            <p className="m-0 font-medium">{t.selectedCount(selection.size)}</p>
             {canDecide && (
-              <button type="button" onClick={() => approve([...selection])} disabled={pending}>
-                {t.approveSelected(selection.size)} <kbd>⇧A</kbd>
-              </button>
+              <Button type="button" onClick={() => approve([...selection])} disabled={pending}>
+                {t.approveSelected(selection.size)} <kbd className={kbd}>⇧A</kbd>
+              </Button>
             )}
-            <button type="button" className={styles.linkButton} onClick={() => setSelection(new Set())}>
+            <Button type="button" variant="link" className="h-auto justify-self-start p-0 text-muted-foreground" onClick={() => setSelection(new Set())}>
               {t.clearSelection}
-            </button>
+            </Button>
           </div>
         )}
       </section>
 
       {preview}
 
-      <section className={styles.panel}>
+      <section className="overflow-y-auto border-l p-5 max-[1100px]:border-l-0 max-md:group-data-[has-selection=false]/q:hidden">
         {panel}
 
         {selectedId &&
@@ -290,78 +298,81 @@ export function QueueView({
             rejecting ? (
               <form
                 ref={rejectForm}
-                className={styles.rejectForm}
+                className="grid gap-3"
                 action={submitReject}
                 onKeyDown={(e) => e.key === "Escape" && setRejecting(false)}
               >
-                <fieldset>
-                  <legend>{t.reason}</legend>
-                  <div className={styles.reasons}>
+                <fieldset className="m-0 border-0 p-0">
+                  <legend className="mb-1.5 font-medium">{t.reason}</legend>
+                  <div className="flex flex-wrap gap-1.5">
                     {reasons.map((r) => (
-                      <label key={r.id}>
+                      <label key={r.id} className="relative">
                         <input
                           type="radio"
                           name="reason"
                           value={r.id}
+                          className="peer absolute opacity-0"
                           onChange={() => setReasonError(false)}
                         />
-                        <span>{r.label}</span>
+                        <span className="inline-block cursor-pointer rounded-full border px-2.5 py-1 peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50">
+                          {r.label}
+                        </span>
                       </label>
                     ))}
                   </div>
                   {reasonError && (
-                    <p className={styles.fieldError} role="alert">
+                    <p className="mt-1.5 border-l-[3px] border-mulberry pl-2.5" role="alert">
                       {t.reasonRequired}
                     </p>
                   )}
                 </fieldset>
-                <label className={styles.noteField}>
-                  <span>{t.note}</span>
-                  <textarea name="note" rows={3} maxLength={500} placeholder={t.notePlaceholder} />
-                </label>
-                <div className={styles.actions}>
-                  <button type="submit" className={styles.danger} disabled={pending}>
+                <div className="grid gap-1.5">
+                  <Label htmlFor="reject-note">{t.note}</Label>
+                  <Textarea id="reject-note" name="note" rows={3} maxLength={500} placeholder={t.notePlaceholder} />
+                </div>
+                <div className="flex gap-2">
+                  <Button type="submit" className="flex-1" disabled={pending}>
                     {t.confirmReject}
-                  </button>
-                  <button type="button" className={styles.secondary} onClick={() => setRejecting(false)}>
+                  </Button>
+                  <Button type="button" variant="outline" className="flex-1" onClick={() => setRejecting(false)}>
                     {t.cancel}
-                  </button>
+                  </Button>
                 </div>
               </form>
             ) : (
-              <div className={styles.actions}>
-                <button
-                  type="button"
-                  className={styles.primary}
-                  onClick={() => approve([selectedId])}
-                  disabled={pending}
-                >
-                  {t.approve} <kbd>A</kbd>
-                </button>
-                <button
-                  type="button"
-                  className={styles.secondary}
-                  onClick={openReject}
-                  disabled={pending}
-                >
-                  {t.reject} <kbd>R</kbd>
-                </button>
+              <div className="flex gap-2">
+                <Button type="button" className="flex-1" onClick={() => approve([selectedId])} disabled={pending}>
+                  {t.approve} <kbd className={kbd}>A</kbd>
+                </Button>
+                <Button type="button" variant="outline" className="flex-1" onClick={openReject} disabled={pending}>
+                  {t.reject} <kbd className={kbd}>R</kbd>
+                </Button>
               </div>
             )
           ) : (
-            <p className={styles.actionsHint}>{t.noPermission}</p>
+            <p className="mt-2 text-sm text-muted-foreground">{t.noPermission}</p>
           ))}
-        {canDecide && <p className={styles.shortcuts}>{t.shortcuts}</p>}
+        {canDecide && <p className="mt-3 text-sm text-muted-foreground">{t.shortcuts}</p>}
       </section>
 
-      <div className={styles.toastRegion} aria-live="polite">
+      <div className="fixed bottom-5 left-1/2 z-20 -translate-x-1/2" aria-live="polite">
         {toast && (
-          <div className={styles.toast} key={toast.key}>
+          <div
+            className={cn("flex items-center gap-4 rounded-lg bg-foreground py-2.5 pr-3.5 pl-4 text-background shadow-(--shadow-pop)")}
+            key={toast.key}
+          >
             <span>{toast.message}</span>
             {toast.undo && (
-              <button type="button" onClick={() => undo(toast.undo!)} disabled={pending}>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="border-(--inverse-line) bg-transparent text-background hover:bg-background/15 hover:text-background"
+                onClick={() => undo(toast.undo!)}
+                disabled={pending}
+              >
                 {t.undo}
-              </button>
+              </Button>
             )}
           </div>
         )}

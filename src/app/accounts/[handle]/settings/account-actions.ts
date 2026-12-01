@@ -40,29 +40,38 @@ async function accountFor(form: FormData) {
   return account ?? null;
 }
 
+/** Saves the fields the form carries; the profile is split across tabs, each with its own form. */
 export async function saveProfile(_: FormState, form: FormData): Promise<FormState> {
   return asAdmin(async () => {
     const account = await accountFor(form);
     if (!account) return { message: getMessages().queue.saveFailed };
-    const language = text(form, "language");
-    const colorBackground = text(form, "colorBackground", 7);
-    const colorText = text(form, "colorText", 7);
-    const postTimes = parsePostTimes(text(form, "postTimes", 60));
-    if (!postTimes) return { message: getMessages().profile.invalidTimes };
+    const changes: Partial<typeof accounts.$inferInsert> = {};
 
-    await getDb()
-      .update(accounts)
-      .set({
-        displayName: text(form, "displayName", 80) || account.displayName,
-        niche: text(form, "niche"),
-        audience: text(form, "audience"),
-        tone: text(form, "tone"),
-        language: isPostLanguage(language) ? language : account.language,
-        colorBackground: COLOR.test(colorBackground) ? colorBackground : account.colorBackground,
-        colorText: COLOR.test(colorText) ? colorText : account.colorText,
-        postTimes,
-      })
-      .where(eq(accounts.id, account.id));
+    if (form.has("displayName")) changes.displayName = text(form, "displayName", 80) || account.displayName;
+    if (form.has("niche")) changes.niche = text(form, "niche");
+    if (form.has("audience")) changes.audience = text(form, "audience");
+    if (form.has("tone")) changes.tone = text(form, "tone");
+    if (form.has("language")) {
+      const language = text(form, "language");
+      if (isPostLanguage(language)) changes.language = language;
+    }
+    if (form.has("colorBackground")) {
+      const value = text(form, "colorBackground", 7);
+      if (COLOR.test(value)) changes.colorBackground = value;
+    }
+    if (form.has("colorText")) {
+      const value = text(form, "colorText", 7);
+      if (COLOR.test(value)) changes.colorText = value;
+    }
+    if (form.has("postTimes")) {
+      const postTimes = parsePostTimes(text(form, "postTimes", 60));
+      if (!postTimes) return { message: getMessages().profile.invalidTimes };
+      changes.postTimes = postTimes;
+    }
+
+    if (Object.keys(changes).length > 0) {
+      await getDb().update(accounts).set(changes).where(eq(accounts.id, account.id));
+    }
     refresh();
     return { ok: true, message: getMessages().profile.saved };
   });

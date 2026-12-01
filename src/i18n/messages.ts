@@ -11,6 +11,8 @@ const ptBR = {
     accounts: "Contas",
     integrations: "Integrações",
     main: "Navegação principal",
+    theme: "Trocar para o tema escuro ou claro",
+    sidebar: "Abrir ou fechar o menu",
   },
   demo: {
     banner: "Modo demonstração: os posts são exemplos e nada é publicado.",
@@ -140,6 +142,10 @@ const ptBR = {
     title: "Contas",
     posts: (n: number) => (n === 1 ? "1 post planejado" : `${n} posts planejados`),
     integrationsNote: "A conexão com o Instagram e a voz da narração ficam em",
+    tabsLabel: "Seções da conta",
+    tabs: { profile: "Perfil", content: "Conteúdo", brand: "Marca e horários", accounts: "Contas", members: "Membros" },
+    brandTitle: "Marca e horários",
+    brandLead: "Como os posts desta conta ficam e quando saem.",
   },
   members: {
     title: "Membros",
@@ -488,6 +494,8 @@ const en: Messages = {
     accounts: "Accounts",
     integrations: "Integrations",
     main: "Main navigation",
+    theme: "Switch between dark and light theme",
+    sidebar: "Open or close the menu",
   },
   demo: {
     banner: "Demo mode: these posts are samples and nothing is published.",
@@ -614,6 +622,10 @@ const en: Messages = {
     title: "Accounts",
     posts: (n: number) => (n === 1 ? "1 planned post" : `${n} planned posts`),
     integrationsNote: "The Instagram connection and the narration voice are in",
+    tabsLabel: "Account sections",
+    tabs: { profile: "Profile", content: "Content", brand: "Brand and times", accounts: "Accounts", members: "Members" },
+    brandTitle: "Brand and times",
+    brandLead: "How this account's posts look and when they go out.",
   },
   members: {
     title: "Members",

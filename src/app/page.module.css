@@ -6,7 +6,6 @@
 .empty h1 {
   margin: 0 0 0.5rem;
   font-size: var(--text-26);
-  font-stretch: var(--width-expanded);
   font-weight: 700;
   line-height: 1.2;
 }

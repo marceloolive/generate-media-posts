@@ -1,19 +1,83 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* shadcn/ui reads these names. They point at our themed tokens below, so one switch flips everything. */
+@custom-variant dark {
+  &:where(:root[data-theme="dark"] *) {
+    @slot;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+}
+
+/* Scan every source file so classes used only inside components (the dialog, sheet) are always generated. */
+@source "../../src";
+
+@theme inline {
+  --color-background: var(--ice);
+  --color-foreground: var(--petrol);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--petrol);
+  --color-popover: var(--surface-raised);
+  --color-popover-foreground: var(--petrol);
+  --color-primary: var(--petrol);
+  --color-primary-foreground: var(--ice);
+  --color-secondary: var(--hover);
+  --color-secondary-foreground: var(--petrol);
+  --color-muted: var(--hover);
+  --color-muted-foreground: var(--lichen);
+  --color-accent: var(--hover);
+  --color-accent-foreground: var(--petrol);
+  --color-destructive: var(--mulberry);
+  --color-border: var(--line);
+  --color-input: var(--line);
+  --color-ring: var(--petrol);
+  --color-signal: var(--signal);
+  --color-leaf: var(--leaf);
+  --color-mulberry: var(--mulberry);
+  --color-lichen: var(--lichen);
+  --font-sans: var(--font);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+}
+
 /*
- * Design tokens from docs/design.md.
+ * Design tokens from docs/design.md. The palette is neutral and cool, dark first, with no accent in the interface.
  * Status colors are only for status marks, never for buttons or decoration.
  */
 :root {
-  --ice: #eef1f2;
-  --petrol: #0f3a40;
-  --lichen: #6f8287;
+  /*
+   * Theme-aware tokens. The names come from the original palette (Ice is the
+   * page background, Petrol is the ink) and now follow the theme: in dark mode
+   * Ice is a deep petrol and Petrol is a pale ink. Use these, never raw hex.
+   */
+  color-scheme: light;
+  --ice: #f6f7f9;
+  --petrol: #1f2328;
+  --lichen: #5d6470;
   --signal: #f5821f;
   --mulberry: #b3215c;
   --leaf: #2f9e6a;
 
-  /* Derived neutrals: Petrol at low opacity over Ice, for lines and surfaces. */
-  --line: rgb(15 58 64 / 0.14);
-  --surface: #f7f9f9;
-  --hover: rgb(15 58 64 / 0.06);
+  /* Text that sits on a Signal fill stays dark in every theme. */
+  --on-signal: #1f2328;
+
+  /* Surfaces: Petrol at low opacity over Ice, for lines and layers. */
+  --line: rgb(31 35 40 / 0.12);
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --hover: rgb(31 35 40 / 0.06);
+  --shadow-pop: 0 8px 24px rgb(31 35 40 / 0.14);
+  --shadow-dialog: 0 12px 40px rgb(31 35 40 / 0.25);
+  --scrim: rgb(31 35 40 / 0.45);
+  /* Outline of a ghost button drawn on an inverse (Petrol on Ice) surface. */
+  --inverse-line: rgb(246 247 249 / 0.5);
 
   --status-waiting: var(--signal);
   --status-approved: var(--petrol);
@@ -21,22 +85,63 @@
   --status-published: var(--leaf);
   --status-generating: var(--lichen);
 
-  --font: var(--font-archivo), system-ui, sans-serif;
+  --font: var(--font-google-sans), system-ui, sans-serif;
 
-  /* Archivo width axis: each width has a job (see design.md). */
-  --width-condensed: 75%;
-  --width-normal: 100%;
-  --width-expanded: 125%;
 
-  --text-13: 0.8125rem;
-  --text-15: 0.9375rem;
-  --text-19: 1.1875rem;
+  --text-13: 0.875rem;
+  --text-15: 1rem;
+  --text-19: 1.25rem;
   --text-26: 1.625rem;
 
   --radius-preview: 8px;
   --radius-button: 6px;
+  --radius-pill: 999px;
 
-  --rail-width: 76px;
+  --sidebar-w: 15rem;
+}
+
+/* The menu is open by default; the collapsed state is kept in localStorage and set before paint. */
+:root[data-sidebar="collapsed"] {
+  --sidebar-w: 4.5rem;
+}
+
+/* Dark theme: chosen explicitly, or followed from the system when no choice was made. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ice: #101114;
+  --petrol: #f1f3f4;
+  --lichen: #9aa0aa;
+  --signal: #f5821f;
+  --mulberry: #e0568a;
+  --leaf: #3dbb83;
+  --line: rgb(255 255 255 / 0.1);
+  --surface: #17181c;
+  --surface-raised: #1f2126;
+  --hover: rgb(255 255 255 / 0.07);
+  --shadow-pop: 0 8px 28px rgb(0 0 0 / 0.5);
+  --shadow-dialog: 0 16px 48px rgb(0 0 0 / 0.6);
+  --scrim: rgb(0 0 0 / 0.65);
+  --inverse-line: rgb(16 17 20 / 0.5);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --ice: #101114;
+    --petrol: #f1f3f4;
+    --lichen: #9aa0aa;
+    --signal: #f5821f;
+    --mulberry: #e0568a;
+    --leaf: #3dbb83;
+    --line: rgb(255 255 255 / 0.1);
+    --surface: #17181c;
+    --surface-raised: #1f2126;
+    --hover: rgb(255 255 255 / 0.07);
+    --shadow-pop: 0 8px 28px rgb(0 0 0 / 0.5);
+    --shadow-dialog: 0 16px 48px rgb(0 0 0 / 0.6);
+    --scrim: rgb(0 0 0 / 0.65);
+    --inverse-line: rgb(16 17 20 / 0.5);
+  }
 }
 
 /* Each status mark reads its color from --status-color. */
@@ -99,5 +204,26 @@ button {
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* The one animation: the approved post settles into its place in the feed grid. */
+[data-approving] [data-feed-selected] {
+  animation: settle 320ms ease-out;
+}
+
+[data-approving] [data-feed-selected] > [data-status] {
+  background: var(--status-approved);
+  box-shadow: none;
+  transition: background 200ms ease-out;
+}
+
+@keyframes settle {
+  0% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
   }
 }

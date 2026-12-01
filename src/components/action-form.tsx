@@ -2,7 +2,8 @@
 
 import { useActionState } from "react";
 
-import styles from "./action-form.module.css";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 type State = { ok?: boolean; message?: string } | undefined;
 
@@ -25,14 +26,14 @@ export function ActionForm({
 }) {
   const [state, formAction, pending] = useActionState(action, undefined);
   return (
-    <form action={formAction} className={className ?? styles.form}>
+    <form action={formAction} className={cn("grid gap-3", className)}>
       {children}
-      <div className={styles.footer}>
-        <button type="submit" disabled={pending} className={styles[variant]}>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <Button type="submit" disabled={pending} variant={variant === "primary" ? "default" : "outline"}>
           {submitLabel}
-        </button>
+        </Button>
         {state?.message && (
-          <span role="status" className={state.ok ? styles.ok : styles.problem}>
+          <span role="status" className={state.ok ? "font-medium" : "border-l-[3px] border-mulberry pl-2.5"}>
             {state.message}
           </span>
         )}

@@ -21,7 +21,6 @@ import {
 } from "@/lib/queries";
 
 import Loading from "../loading";
-import styles from "./queue.module.css";
 import { QueueView } from "./queue-view";
 
 async function QueuePageContent({
@@ -45,9 +44,9 @@ async function QueuePageContent({
 
   if (queue.length === 0) {
     return (
-      <main className={styles.emptyQueue}>
-        <h1>{t.queue.title}</h1>
-        <p>{t.queue.empty}</p>
+      <main className="max-w-xl px-5 py-8">
+        <h1 className="mb-2 text-xl font-medium">{t.queue.title}</h1>
+        <p className="text-muted-foreground">{t.queue.empty}</p>
       </main>
     );
   }
@@ -82,7 +81,7 @@ async function QueuePageContent({
             feed={feedWindow(calendar, detail.id)}
           />
         ) : (
-          <p className={styles.selectHint}>{t.queue.selectPost}</p>
+          <p className="p-8 text-muted-foreground">{t.queue.selectPost}</p>
         )
       }
     />
@@ -93,16 +92,16 @@ function Preview({ detail, palette }: { detail: PostDetail; palette: Palette }) 
   const t = getMessages();
   const current = detail.versions[0];
   return (
-    <section className={styles.preview} aria-label={t.queue.preview}>
-      <Link href="?" className={styles.back} scroll={false} replace>
+    <section className="flex flex-col items-center overflow-y-auto p-6 max-[1100px]:hidden max-md:group-data-[has-selection=false]/q:hidden max-md:group-data-[has-selection=true]/q:flex max-md:group-data-[has-selection=true]/q:items-stretch max-md:group-data-[has-selection=true]/q:p-4" aria-label={t.queue.preview}>
+      <Link href="?" className="hidden font-medium no-underline max-md:mb-3 max-md:inline-block" scroll={false} replace>
         ‹ {t.queue.back}
       </Link>
-      <div className={styles.previewFrame}>
+      <div className="mx-auto grid w-[min(100%,26rem)] justify-items-center gap-1.5">
         <PostCover palette={palette} hook={current?.hook ?? null} format={detail.format} />
         <StatusStrip status={detail.status} />
       </div>
       {detail.format === "carousel" && current?.slides && current.slides.length > 1 ? (
-        <ol className={styles.slideStrip} aria-label={t.generation.slides}>
+        <ol className="m-0 mt-4 grid w-[min(100%,26rem)] list-none grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-2 p-0 max-md:mx-auto" aria-label={t.generation.slides}>
           {current.slides.slice(1).map((slide, i, rest) => (
             <li key={i}>
               <SlideCard
@@ -117,7 +116,7 @@ function Preview({ detail, palette }: { detail: PostDetail; palette: Palette }) 
         </ol>
       ) : (
         detail.format === "carousel" &&
-        current && <p className={styles.slides}>{t.queue.slides(current.slideCount)}</p>
+        current && <p className="mt-3 text-sm text-muted-foreground">{t.queue.slides(current.slideCount)}</p>
       )}
     </section>
   );
@@ -142,8 +141,8 @@ function Panel({
 
   return (
     <>
-      <p className={styles.when}>{longSlotLabel(detail.scheduledAt)}</p>
-      <ul className={styles.facts}>
+      <p className="m-0 font-medium">{longSlotLabel(detail.scheduledAt)}</p>
+      <ul className="mt-1 mb-4 list-none p-0 text-muted-foreground">
         <li>
           <span aria-hidden="true">{FORMAT_GLYPH[detail.format]}</span> {t.format[detail.format]}
           {detail.format === "carousel" && current && `, ${t.queue.slides(current.slideCount)}`}
@@ -164,12 +163,12 @@ function Panel({
         )}
       </ul>
 
-      {current && <h2 className={styles.hook}>{current.hook}</h2>}
+      {current && <h2 className="mb-4 max-w-[22ch] text-[1.625rem] leading-tight font-medium">{current.hook}</h2>}
 
       {previous && previousRejection && (
-        <div className={styles.previous}>
-          <p>{t.queue.previousRejection(previousRejection.authorName, previous.version)}</p>
-          <p className={styles.previousNote}>
+        <div className="mb-5 border-l-[3px] border-mulberry pl-3">
+          <p className="m-0">{t.queue.previousRejection(previousRejection.authorName, previous.version)}</p>
+          <p className="m-0 text-foreground">
             {previousRejection.reason && <strong>{previousRejection.reason}. </strong>}
             {previousRejection.note}
           </p>
@@ -177,11 +176,15 @@ function Panel({
       )}
 
       {feed.length > 0 && (
-        <figure className={styles.feed}>
-          <figcaption>{t.queue.whereInFeed}</figcaption>
-          <ol className={styles.feedGrid}>
+        <figure className="m-0 mb-5">
+          <figcaption className="mb-1.5 font-medium">{t.queue.whereInFeed}</figcaption>
+          <ol className="m-0 grid max-w-52 list-none grid-cols-3 gap-0.5 p-0">
             {feed.map((p) => (
-              <li key={p.id} data-selected={p.id === detail.id ? "true" : undefined}>
+              <li
+                key={p.id}
+                data-feed-selected={p.id === detail.id ? "true" : undefined}
+                className="grid gap-0.5 not-data-feed-selected:opacity-55 data-feed-selected:outline-2 data-feed-selected:outline-offset-1 data-feed-selected:outline-primary"
+              >
                 <PostCover
                   palette={palette}
                   hook={p.hook}
@@ -199,9 +202,9 @@ function Panel({
       )}
 
       {current && (
-        <details className={styles.caption}>
-          <summary>{t.queue.caption}</summary>
-          <p>{current.caption}</p>
+        <details className="mb-5">
+          <summary className="cursor-pointer font-medium">{t.queue.caption}</summary>
+          <p className="max-w-[70ch] whitespace-pre-line">{current.caption}</p>
         </details>
       )}
     </>
