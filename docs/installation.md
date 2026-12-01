@@ -2,7 +2,7 @@
 
 Estúdio de Conteúdo runs on your own machine or server. A new installation opens in **demo mode**: three sample accounts from different niches, with 90 days of sample posts. Nothing is published.
 
-> The project is in early development. Today you can sign in, review the queue (approve, reject, batch, undo), browse the calendar and follow the Reels pipeline, all with demo data. Generating with AI and publishing to Instagram arrive in the next steps.
+> The project is in early development. Today you can sign in, create your accounts, generate posts with AI, review them in the queue (approve, reject, batch, undo) and browse the calendar and the Reels pipeline. Publishing to Instagram arrives in the next step. To set up AI generation, see [ai.md](ai.md).
 
 ## With Docker Compose (recommended)
 
@@ -32,6 +32,8 @@ Create a `.env` file next to `docker-compose.yml` to change the defaults:
 | `APP_PORT` | `3000` | Port the app listens on, on your machine. |
 | `APP_LOCALE` | `pt-BR` | Interface language: `pt-BR` or `en`. |
 | `TZ` | `America/Sao_Paulo` | Time zone of the posting calendar. |
+| `ENCRYPTION_KEY` | none | Required to save the AI provider key. Generate with `openssl rand -base64 32` and keep a copy. See [ai.md](ai.md). |
+| `ANTHROPIC_API_KEY` | none | Optional. An Anthropic key to use when none is saved in the app. |
 | `INSECURE_COOKIES` | `false` | Set to `true` only to reach the app over plain `http` on a private network. Login cookies are `Secure` by default, and browsers only send them over `https` or `localhost`. |
 
 The database is not exposed outside Docker. Only the app can reach it.

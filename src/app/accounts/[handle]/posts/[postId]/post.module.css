@@ -135,6 +135,49 @@
   max-width: 70ch;
 }
 
+.failure {
+  margin-bottom: 1.25rem;
+  padding: 0.75rem 0.9rem;
+  border-left: 3px solid var(--mulberry);
+  background: var(--surface);
+}
+
+.failure p {
+  margin: 0 0 0.5rem;
+}
+
+.slideGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.6rem;
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+  max-width: 44rem;
+}
+
+.slides,
+.script {
+  margin: 0.5rem 0;
+  padding-left: 1.25rem;
+  max-width: 70ch;
+}
+
+.slides li,
+.script li {
+  margin-bottom: 0.5rem;
+}
+
+.slides p {
+  margin: 0.15rem 0 0;
+}
+
+.timecode {
+  font-stretch: var(--width-condensed);
+  font-variant-numeric: tabular-nums;
+  color: var(--lichen);
+}
+
 @media (max-width: 900px) {
   .body {
     grid-template-columns: 1fr;

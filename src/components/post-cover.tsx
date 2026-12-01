@@ -3,48 +3,72 @@ import type { PostFormat } from "@/lib/queries";
 import styles from "./post-cover.module.css";
 
 /**
- * Stand-in for generated artwork until image generation exists.
- * Each account gets its own colors, because real content brings its own palette;
- * these never come from the interface tokens.
+ * The visual template for a post: text set on the account's own colors.
+ * These colors come from the account profile, never from the interface tokens,
+ * because real content brings its own palette.
  */
-const COVER_PALETTES = [
-  { bg: "#c98f5a", fg: "#2b1a0c" },
-  { bg: "#8fb4d4", fg: "#0d2236" },
-  { bg: "#d9cdb4", fg: "#3a2f1c" },
-  { bg: "#a7c4a0", fg: "#15301a" },
-  { bg: "#d4a3b3", fg: "#3a1422" },
-];
+export type Palette = { background: string; text: string };
 
-function paletteFor(seed: string) {
-  let hash = 0;
-  for (const char of seed) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-  return COVER_PALETTES[hash % COVER_PALETTES.length];
-}
+const FALLBACK: Palette = { background: "#d9cdb4", text: "#3a2f1c" };
 
 export function PostCover({
-  accountHandle,
+  palette = FALLBACK,
   hook,
   format,
   size = "large",
   label,
 }: {
-  accountHandle: string;
+  palette?: Palette;
   hook: string | null;
   format: PostFormat;
   size?: "large" | "tile";
   label?: string;
 }) {
-  const palette = paletteFor(accountHandle);
   return (
     <div
       className={styles.cover}
       data-size={size}
       data-format={format}
-      style={{ background: palette.bg, color: palette.fg }}
+      style={{ background: palette.background, color: palette.text }}
       role="img"
       aria-label={label ?? hook ?? ""}
     >
       {size === "large" && hook && <p className={styles.hook}>{hook}</p>}
     </div>
   );
+}
+
+/** One carousel slide after the cover, in the same template. */
+export function SlideCard({
+  palette = FALLBACK,
+  index,
+  total,
+  title,
+  body,
+}: {
+  palette?: Palette;
+  index: number;
+  total: number;
+  title: string;
+  body: string;
+}) {
+  return (
+    <div
+      className={styles.slide}
+      style={{ background: palette.background, color: palette.text }}
+      role="img"
+      aria-label={`${index} / ${total}: ${title}. ${body}`}
+    >
+      <span className={styles.slideNumber} aria-hidden="true">
+        {index}/{total}
+      </span>
+      <p className={styles.slideTitle}>{title}</p>
+      {body && <p className={styles.slideBody}>{body}</p>}
+    </div>
+  );
+}
+
+/** The account's palette, as stored in its profile. */
+export function paletteOf(account: { colorBackground: string; colorText: string }): Palette {
+  return { background: account.colorBackground, text: account.colorText };
 }

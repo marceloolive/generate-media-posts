@@ -156,6 +156,16 @@
   display: none;
 }
 
+.slideStrip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: 0.5rem;
+  width: min(100%, 26rem);
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
 .selectHint {
   padding: 2rem;
   color: var(--lichen);

@@ -256,3 +256,7 @@ td[data-selected] .day {
     width: 100%;
   }
 }
+
+.plan {
+  margin-bottom: 0.75rem;
+}

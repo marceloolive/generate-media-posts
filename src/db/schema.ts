@@ -2,6 +2,7 @@ import {
   boolean,
   index,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   primaryKey,
@@ -105,6 +106,15 @@ export const accounts = pgTable("accounts", {
   displayName: text("display_name").notNull(),
   /** Sample accounts exist only in demo mode and never publish. */
   isDemo: boolean("is_demo").notNull().default(false),
+  /** What the account is about, in the owner's words. Feeds the generation prompt. */
+  niche: text("niche").notNull().default(""),
+  audience: text("audience").notNull().default(""),
+  tone: text("tone").notNull().default(""),
+  /** Language of the generated posts, as a BCP 47 tag. */
+  language: text("language").notNull().default("pt-BR"),
+  /** Colors used by the visual templates for this account's posts. */
+  colorBackground: text("color_background").notNull().default("#d9cdb4"),
+  colorText: text("color_text").notNull().default("#3a2f1c"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -116,6 +126,8 @@ export const contentLines = pgTable(
       .notNull()
       .references(() => accounts.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
+    /** What posts in this line are about. Feeds the generation prompt. */
+    description: text("description").notNull().default(""),
   },
   (t) => [uniqueIndex("content_lines_account_name").on(t.accountId, t.name)],
 );
@@ -148,6 +160,8 @@ export const posts = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     /** Last status change. */
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+    /** Why the last generation attempt failed, shown to the team. Cleared on success. */
+    generationError: text("generation_error"),
   },
   (t) => [
     uniqueIndex("posts_account_slot").on(t.accountId, t.scheduledAt),
@@ -169,6 +183,10 @@ export const postVersions = pgTable(
     altText: text("alt_text").notNull().default(""),
     /** Number of slides for carousels; 1 for images and Reels. */
     slideCount: integer("slide_count").notNull().default(1),
+    /** Text of each carousel slide, cover first. */
+    slides: jsonb("slides").$type<{ title: string; body: string }[]>(),
+    /** Reels script: what is said or shown, by time. */
+    script: jsonb("script").$type<{ at: string; line: string }[]>(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("post_versions_post_version").on(t.postId, t.version)],
@@ -209,3 +227,13 @@ export const reelsStages = pgTable(
   },
   (t) => [primaryKey({ columns: [t.postId, t.stage] })],
 );
+
+/**
+ * Installation settings, such as the AI provider. Secret values are stored
+ * encrypted (see src/lib/crypto.ts) and never sent to the browser.
+ */
+export const appSettings = pgTable("app_settings", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});

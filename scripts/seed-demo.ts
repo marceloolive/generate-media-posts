@@ -37,12 +37,27 @@ async function main() {
     for (const [accountIndex, content] of demoAccounts.entries()) {
       const [account] = await tx
         .insert(schema.accounts)
-        .values({ handle: content.handle, displayName: content.displayName, isDemo: true })
+        .values({
+          handle: content.handle,
+          displayName: content.displayName,
+          isDemo: true,
+          niche: content.niche,
+          audience: content.audience,
+          tone: content.tone,
+          colorBackground: content.colorBackground,
+          colorText: content.colorText,
+        })
         .returning();
 
       const lines = await tx
         .insert(schema.contentLines)
-        .values(content.contentLines.map((name) => ({ accountId: account.id, name })))
+        .values(
+          content.contentLines.map((name, i) => ({
+            accountId: account.id,
+            name,
+            description: content.lineDescriptions[i] ?? "",
+          })),
+        )
         .returning();
 
       const reasons = await tx
@@ -75,6 +90,8 @@ async function main() {
               hashtags: v.hashtags,
               altText: v.altText,
               slideCount: v.slideCount,
+              slides: v.slides,
+              script: v.script,
             })
             .returning({ id: schema.postVersions.id });
 
