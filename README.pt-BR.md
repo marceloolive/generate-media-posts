@@ -4,7 +4,17 @@
 
 Um estúdio para produzir conteúdo de Instagram em volume, para qualquer nicho, que você instala no seu próprio servidor. Ele planeja um calendário de 90 dias, gera os posts e os coloca numa fila de aprovação, para você ou sua equipe revisar rápido e em lote.
 
-> **Status: desenvolvimento inicial.** O design está aprovado ([docs/design.md](docs/design.md)). O código da aplicação ainda não existe, então ainda não há o que instalar. Acompanhe o repositório para ver o progresso.
+> **Status: desenvolvimento inicial.** Já dá para instalar e navegar pela fila, pelo calendário e pelas etapas do Reels com dados de demonstração. Aprovar, gerar e publicar chegam nas próximas etapas. Ainda não use com contas reais.
+
+## Experimente
+
+```bash
+git clone https://github.com/marceloolive/generate-media-posts.git
+cd generate-media-posts
+docker compose up --build
+```
+
+Abra http://localhost:3000. O app começa no modo demonstração, com três contas de exemplo. Veja [docs/installation.md](docs/installation.md) (em inglês) para configurações e desenvolvimento local.
 
 ## O que ele faz
 
@@ -20,14 +30,14 @@ Um estúdio para produzir conteúdo de Instagram em volume, para qualquer nicho,
 
 Criadores, pequenos negócios e social medias que cuidam de uma ou várias contas, em equipes de uma a cinco pessoas.
 
-## Base técnica planejada
+## Base técnica
 
-TypeScript, Next.js, PostgreSQL, pg-boss para tarefas em segundo plano, ffmpeg para os Reels e Docker Compose para a instalação. As decisões por trás disso ficarão registradas em `docs/decisions/`.
+TypeScript, Next.js, PostgreSQL com Drizzle ORM, pg-boss para tarefas em segundo plano, ffmpeg para os Reels e Docker Compose para a instalação. O motivo de cada escolha está em [docs/decisions/0001-stack.md](docs/decisions/0001-stack.md) (em inglês).
 
 ## Próximos passos
 
-1. Fundação do projeto: repositório, política de segurança e guia de contribuição. **Em andamento.**
-2. Esqueleto da aplicação com modo demonstração e dados de exemplo.
+1. Fundação do projeto: repositório, política de segurança e guia de contribuição. **Pronto.**
+2. Esqueleto da aplicação com modo demonstração e dados de exemplo. **Pronto.**
 3. Fila de aprovação e calendário.
 4. Conexão com o Instagram e publicação.
 5. Geração com IA e o ciclo de reprovação.
@@ -39,16 +49,16 @@ A documentação principal é em inglês. Este README é a tradução em portugu
 
 | Documento | O que tem |
 |---|---|
+| [docs/installation.md](docs/installation.md) | Instalação com Docker Compose, configurações e desenvolvimento local (em inglês) |
+| [docs/architecture.md](docs/architecture.md) | Organização do código, modelo de dados e renderização (em inglês) |
 | [docs/design.md](docs/design.md) | Plano de design aprovado: paleta, tipografia, telas e princípios (em inglês, com as telas em português) |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Como contribuir (em inglês) |
 | [SECURITY.md](SECURITY.md) | Como reportar uma falha de segurança e como o projeto trata segredos (em inglês) |
 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | Regras de convivência (em inglês) |
 
-Os guias de instalação, configuração do app da Meta, do provedor de IA, deploy e arquitetura chegam junto com o código.
+Os guias do app da Meta, do provedor de IA e de deploy chegam junto com essas funções.
 
 ## Use no seu projeto
-
-Quando sair a primeira versão, você vai poder:
 
 - **Instalar:** rodar com Docker Compose na sua máquina ou servidor.
 - **Fazer um fork:** adaptar e enviar melhorias de volta.
