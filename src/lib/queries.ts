@@ -180,7 +180,8 @@ export async function listReels(accountId: string) {
       stageStatus: reelsStages.status,
     })
     .from(posts)
-    .innerJoin(reelsStages, eq(reelsStages.postId, posts.id))
+    // Left join: a Reels without stage rows still shows, as "not started".
+    .leftJoin(reelsStages, eq(reelsStages.postId, posts.id))
     .where(
       and(
         eq(posts.accountId, accountId),
@@ -197,7 +198,9 @@ export async function listReels(accountId: string) {
       id: string;
       scheduledAt: Date;
       hook: string | null;
-      stages: Partial<Record<(typeof rows)[number]["stage"], (typeof rows)[number]["stageStatus"]>>;
+      stages: Partial<
+        Record<NonNullable<(typeof rows)[number]["stage"]>, NonNullable<(typeof rows)[number]["stageStatus"]>>
+      >;
     }
   >();
   for (const row of rows) {
@@ -207,7 +210,7 @@ export async function listReels(accountId: string) {
       hook: versions.get(row.id)?.hook ?? null,
       stages: {},
     };
-    entry.stages[row.stage] = row.stageStatus;
+    if (row.stage && row.stageStatus) entry.stages[row.stage] = row.stageStatus;
     byPost.set(row.id, entry);
   }
   return [...byPost.values()];

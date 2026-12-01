@@ -7,6 +7,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import { accounts, posts, postVersions } from "@/db/schema";
 import { probe } from "@/lib/reels/ffmpeg";
+import { enqueueRender } from "@/lib/jobs/boss";
 import { saveMedia, setStage } from "@/lib/reels/pipeline";
 import { fileSize, saveFile, storagePath } from "@/lib/storage";
 
@@ -73,8 +74,16 @@ export async function narrateReel(postId: string) {
       .where(eq(posts.id, postId));
 
     await setStage(postId, "audio", "done");
-    await setStage(postId, "captions", "needs_person");
-    await setStage(postId, "final_video", "pending");
+    if (cues.length) {
+      // The captions follow the voice, so the final video can be made without a person.
+      // The team can still adjust the captions and render again.
+      await setStage(postId, "captions", "done");
+      await setStage(postId, "final_video", "working");
+      await enqueueRender(postId, "final");
+    } else {
+      await setStage(postId, "captions", "needs_person");
+      await setStage(postId, "final_video", "pending");
+    }
   } catch (error) {
     const failure = error instanceof VoiceError ? error : new VoiceError("unexpected");
     console.error(`[narrate-reel] ${postId}: ${failure.message}`);

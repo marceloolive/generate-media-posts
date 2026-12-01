@@ -8,7 +8,9 @@ import { and, desc, eq } from "drizzle-orm";
 
 import { getDb } from "@/db/client";
 import { accounts, posts, postVersions, reelsMedia, reelsStages } from "@/db/schema";
+import { getVoiceKey } from "@/lib/elevenlabs/settings";
 import { renderReelFrame } from "@/lib/instagram/render";
+import { enqueueNarration } from "@/lib/jobs/boss";
 import { ensureDir, fileSize, removeFile, storagePath } from "@/lib/storage";
 
 import { cuesFromScript, fitCues, type Cue } from "./cues";
@@ -28,6 +30,28 @@ export async function setStage(postId: string, stage: Stage, status: StageStatus
       target: [reelsStages.postId, reelsStages.stage],
       set: { status, error, updatedAt: new Date() },
     });
+}
+
+/**
+ * Stages for a freshly written script: the script is done (or being written),
+ * everything after it starts over, and any old timing is dropped.
+ */
+export async function resetReelStages(postId: string, script: "working" | "done") {
+  await setStage(postId, "script", script);
+  for (const stage of ["silent_video", "audio", "captions", "final_video"] as const) {
+    await setStage(postId, stage, "pending");
+  }
+  await getDb().update(posts).set({ reelsCues: null }).where(eq(posts.id, postId));
+}
+
+/** Whether ElevenLabs can narrate this post's account: a key and a voice for the account. */
+export async function canAutoNarrate(postId: string) {
+  const [row] = await getDb()
+    .select({ voiceId: accounts.voiceId })
+    .from(posts)
+    .innerJoin(accounts, eq(accounts.id, posts.accountId))
+    .where(eq(posts.id, postId));
+  return Boolean(row?.voiceId && (await getVoiceKey()));
 }
 
 export async function getMedia(postId: string, kind: MediaKind) {
@@ -160,7 +184,13 @@ export async function renderReel(postId: string, kind: "silent" | "final") {
     });
     await setStage(postId, stage, "done");
     if (kind === "silent" && !(await getMedia(postId, "narration"))) {
-      await setStage(postId, "audio", "needs_person");
+      // With ElevenLabs set up, the narration follows on its own; otherwise a person uploads it.
+      if (await canAutoNarrate(postId)) {
+        await setStage(postId, "audio", "working");
+        await enqueueNarration(postId);
+      } else {
+        await setStage(postId, "audio", "needs_person");
+      }
     }
   } catch (error) {
     console.error(`[render-reel] ${postId} ${kind}:`, error instanceof Error ? error.message : error);

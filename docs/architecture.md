@@ -90,6 +90,13 @@ See [decisions/0002-request-time-rendering.md](decisions/0002-request-time-rende
 3. For 10 seconds the interface offers **Undo**, which marks the review as undone and puts the post back in the queue.
 4. A rejected post gets a new version. For real accounts, a generation job starts after 20 seconds (so undo still works) and sends Claude the rejected hook, the reason and the note. Sample accounts simulate it instead (`src/lib/demo-regeneration.ts`).
 
+## Reels production
+
+1. Writing a Reels sets its stages: script done, everything else pending.
+2. Approval queues `render-reel` (silent). When it finishes, and ElevenLabs is set up with a voice for the account, it queues `narrate-reel`.
+3. `narrate-reel` saves the narration and captions timed by the voice, marks the captions done and queues `render-reel` (final).
+4. Publishing waits for the final video (`reels_not_ready`, retried every 10 minutes without using attempts).
+
 ## Publishing flow
 
 1. Every minute, the `publish-due` job lists approved posts of real accounts whose time has come, and queues one `publish-post` job per post.

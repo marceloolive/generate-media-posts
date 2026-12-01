@@ -76,6 +76,7 @@ async function ReelStudioContent({ params }: { params: Promise<{ handle: string;
       </ol>
 
       {account.isDemo && <p className={styles.note}>{s.demo}</p>}
+      {live && canNarrate && <p className={styles.note}>{t.reelsStatus.automatic}</p>}
       {!account.isDemo && detail.status !== "approved" && detail.status !== "published" && (
         <p className={styles.note}>{s.waitingApproval}</p>
       )}

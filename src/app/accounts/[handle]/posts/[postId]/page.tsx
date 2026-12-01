@@ -14,7 +14,8 @@ import { getLocale, getMessages } from "@/i18n/messages";
 import { canDecide, requireUser } from "@/lib/auth/session";
 import { regenerateDueDemoPosts } from "@/lib/demo-regeneration";
 import { longSlotLabel, timeLabel } from "@/lib/format";
-import { getAccount, getPostDetail } from "@/lib/queries";
+import { getAccount, getPostDetail, getReelsStages } from "@/lib/queries";
+import { REELS_STAGES } from "@/demo/generate";
 
 import Loading from "../../loading";
 import { editPost } from "./actions";
@@ -45,6 +46,11 @@ async function PostPageContent({
   const latest = detail.versions[0];
   const shown = detail.versions.find((x) => String(x.version) === v) ?? latest;
   const before = shown && detail.versions.find((x) => x.version === shown.version - 1);
+
+  // For a Reels: the first stage that is not done yet, if any.
+  const stages = detail.format === "reels" ? await getReelsStages(detail.id) : {};
+  const pendingStage = REELS_STAGES.find((stage) => stages[stage]?.status !== "done");
+  const studioHref = `/accounts/${handle}/reels/${detail.id}`;
 
   return (
     <main className="min-w-0 flex-1">
@@ -97,7 +103,20 @@ async function PostPageContent({
             </div>
           )}
           {detail.status === "approved" && !detail.publishError && !account.isDemo && (
-            <p className="text-muted-foreground">{t.publishing.willPublish}</p>
+            <p className="text-muted-foreground">
+              {detail.format !== "reels"
+                ? t.publishing.willPublish
+                : pendingStage
+                  ? t.reelsStatus.inProduction(
+                      t.reels.stages[pendingStage],
+                      t.reels.stageStatus[stages[pendingStage]?.status ?? "pending"],
+                    )
+                  : t.reelsStatus.ready}{" "}
+              {detail.format === "reels" && <Link href={studioHref}>{t.reelsStatus.openStudio}</Link>}
+            </p>
+          )}
+          {detail.format === "reels" && detail.status !== "approved" && detail.status !== "published" && !account.isDemo && (
+            <p className="text-muted-foreground">{t.reelsStatus.onApproval}</p>
           )}
           {detail.generationError && (
             <div className="mb-5 rounded-md border-l-[3px] border-mulberry bg-card p-4 [&>p]:mb-2 [&>p]:mt-0" role="alert">

@@ -13,6 +13,7 @@ import {
 } from "@/db/schema";
 import { GenerationError, generateDraft } from "@/lib/ai/claude";
 import { formatHashtags, type PostRequest } from "@/lib/ai/prompt";
+import { resetReelStages } from "@/lib/reels/pipeline";
 
 const RECENT_HOOKS = 12;
 
@@ -34,6 +35,7 @@ export async function generatePost(postId: string) {
     .update(posts)
     .set({ status: "generating", updatedAt: new Date() })
     .where(eq(posts.id, post.id));
+  if (post.format === "reels") await resetReelStages(post.id, "working");
 
   const [lines, [latest], recent] = await Promise.all([
     db.select().from(contentLines).where(eq(contentLines.accountId, account.id)),
@@ -130,6 +132,7 @@ export async function generatePost(postId: string) {
         .set({ status: "waiting", generationError: null, updatedAt: new Date() })
         .where(eq(posts.id, post.id));
     });
+    if (post.format === "reels") await resetReelStages(post.id, "done");
   } catch (error) {
     const failure = error instanceof GenerationError ? error : new GenerationError("unexpected");
     await db

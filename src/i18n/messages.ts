@@ -414,6 +414,15 @@ const ptBR = {
       unexpected: "A narração falhou por um erro inesperado.",
     } as Record<string, string>,
   },
+  reelsStatus: {
+    ready: "Vídeo final pronto. Será publicado como Reels no horário marcado.",
+    inProduction: (stage: string, status: string) => `Reels em produção: ${stage}, ${status.toLowerCase()}.`,
+    openStudio: "Abrir a produção",
+    onApproval:
+      "Ao aprovar, o app gera o vídeo, a narração (se a ElevenLabs estiver configurada), a legenda sincronizada e o vídeo final sozinho.",
+    automatic:
+      "Produção automática: com a ElevenLabs configurada, a narração, a legenda e o vídeo final são feitos sozinhos. Você pode ajustar a legenda e gerar de novo quando quiser.",
+  },
   reelsStudio: {
     open: "Abrir",
     stageOf: (n: number, total: number) => `Etapa ${n} de ${total}`,
@@ -893,6 +902,15 @@ const en: Messages = {
       unreachable: "ElevenLabs could not be reached. The app tries again.",
       unexpected: "Narration failed with an unexpected error.",
     } as Record<string, string>,
+  },
+  reelsStatus: {
+    ready: "Final video ready. It will be published as a Reels at its scheduled time.",
+    inProduction: (stage: string, status: string) => `Reels in production: ${stage}, ${status.toLowerCase()}.`,
+    openStudio: "Open production",
+    onApproval:
+      "When approved, the app makes the video, the narration (when ElevenLabs is set up), the synced captions and the final video on its own.",
+    automatic:
+      "Automatic production: with ElevenLabs set up, the narration, captions and final video are made on their own. You can adjust the captions and render again at any time.",
   },
   reelsStudio: {
     open: "Open",

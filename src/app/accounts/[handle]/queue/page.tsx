@@ -164,6 +164,9 @@ function Panel({
       </ul>
 
       {current && <h2 className="mb-4 max-w-[22ch] text-[1.625rem] leading-tight font-medium">{current.hook}</h2>}
+      {detail.format === "reels" && (
+        <p className="mb-4 text-sm text-muted-foreground">{t.reelsStatus.onApproval}</p>
+      )}
 
       {previous && previousRejection && (
         <div className="mb-5 border-l-[3px] border-mulberry pl-3">
