@@ -162,6 +162,15 @@ export const posts = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
     /** Why the last generation attempt failed, shown to the team. Cleared on success. */
     generationError: text("generation_error"),
+    /** Set while a publish attempt runs, so two workers never publish the same post. */
+    publishStartedAt: timestamp("publish_started_at", { withTimezone: true }),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    /** The Instagram media ID and link, once published. */
+    igMediaId: text("ig_media_id"),
+    permalink: text("permalink"),
+    /** Why the last publish attempt failed, shown to the team. Cleared on success. */
+    publishError: text("publish_error"),
+    publishAttempts: integer("publish_attempts").notNull().default(0),
   },
   (t) => [
     uniqueIndex("posts_account_slot").on(t.accountId, t.scheduledAt),
@@ -236,4 +245,21 @@ export const appSettings = pgTable("app_settings", {
   key: text("key").primaryKey(),
   value: text("value").notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/**
+ * The Instagram professional account connected to an account of the studio.
+ * The access token is encrypted (see src/lib/crypto.ts).
+ */
+export const instagramConnections = pgTable("instagram_connections", {
+  accountId: uuid("account_id")
+    .primaryKey()
+    .references(() => accounts.id, { onDelete: "cascade" }),
+  igUserId: text("ig_user_id").notNull().unique(),
+  username: text("username").notNull(),
+  accessToken: text("access_token").notNull(),
+  tokenExpiresAt: timestamp("token_expires_at", { withTimezone: true }).notNull(),
+  permissions: text("permissions").notNull().default(""),
+  connectedAt: timestamp("connected_at", { withTimezone: true }).notNull().defaultNow(),
+  refreshedAt: timestamp("refreshed_at", { withTimezone: true }).notNull().defaultNow(),
 });

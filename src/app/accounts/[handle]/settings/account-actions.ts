@@ -11,6 +11,8 @@ import { testKey } from "@/lib/ai/claude";
 import { AI_MODELS, removeApiKey, saveApiKey, saveModel, type AiModel } from "@/lib/ai/settings";
 import { NotAllowedError, requireRole } from "@/lib/auth/session";
 import { hasEncryptionKey } from "@/lib/crypto";
+import { deleteConnection } from "@/lib/instagram/connection";
+import { saveMetaApp } from "@/lib/instagram/settings";
 import { isPostLanguage } from "@/lib/languages";
 
 export type FormState = { ok?: boolean; message?: string } | undefined;
@@ -151,4 +153,28 @@ export async function createAccount(_: FormState, form: FormData): Promise<FormS
 
   if (result?.ok && result.message) redirect(`/accounts/${result.message}/settings`);
   return result;
+}
+
+export async function saveMetaAppSettings(_: FormState, form: FormData): Promise<FormState> {
+  return asAdmin(async () => {
+    const t = getMessages().metaApp;
+    const appId = text(form, "appId", 32);
+    const appSecret = text(form, "appSecret", 200);
+    if (!/^\d{5,32}$/.test(appId)) return { message: t.invalidAppId };
+    if (appSecret && !hasEncryptionKey()) return { message: getMessages().ai.noEncryptionKey };
+    await saveMetaApp(appId, appSecret || null);
+    refresh();
+    return { ok: true, message: t.saved };
+  });
+}
+
+/** Removes the Instagram connection and its token. Posts are kept. */
+export async function disconnectInstagram(_: FormState, form: FormData): Promise<FormState> {
+  return asAdmin(async () => {
+    const account = await accountFor(form);
+    if (!account) return { message: getMessages().queue.saveFailed };
+    await deleteConnection(account.id);
+    refresh();
+    return { ok: true, message: getMessages().instagram.disconnected };
+  });
 }

@@ -64,6 +64,30 @@ async function PostPageContent({
         </section>
 
         <section className={styles.content}>
+          {detail.status === "published" && (
+            <p className={styles.published}>
+              {t.publishing.published}{" "}
+              {detail.permalink && (
+                <a href={detail.permalink} target="_blank" rel="noreferrer">
+                  {t.publishing.open}
+                </a>
+              )}
+            </p>
+          )}
+          {detail.status === "approved" && detail.publishError && (
+            <div className={styles.failure} role="alert">
+              <p>
+                <strong>{t.publishing.failedTitle}</strong>{" "}
+                {t.publishing.errors[detail.publishError] ?? t.publishing.errors.unexpected}
+              </p>
+              {canDecide(user) && !account.isDemo && (
+                <RetryButton locale={getLocale()} handle={handle} postId={detail.id} kind="publish" />
+              )}
+            </div>
+          )}
+          {detail.status === "approved" && !detail.publishError && !account.isDemo && (
+            <p className={styles.muted}>{t.publishing.willPublish}</p>
+          )}
           {detail.generationError && (
             <div className={styles.failure} role="alert">
               <p>

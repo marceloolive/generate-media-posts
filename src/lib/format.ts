@@ -34,3 +34,8 @@ export function dayMonth(date: Date) {
 export function timeLabel(date: Date) {
   return fmt({ day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(date);
 }
+
+/** Whole days from now until `date`; negative when it has passed. Read at request time. */
+export function daysUntil(date: Date) {
+  return Math.floor((date.getTime() - Date.now()) / 86_400_000);
+}

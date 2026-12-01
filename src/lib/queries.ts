@@ -121,6 +121,9 @@ export async function getPostDetail(accountId: string, postId: string) {
       status: posts.status,
       lineName: contentLines.name,
       generationError: posts.generationError,
+      publishError: posts.publishError,
+      publishedAt: posts.publishedAt,
+      permalink: posts.permalink,
     })
     .from(posts)
     .leftJoin(contentLines, eq(contentLines.id, posts.contentLineId))
