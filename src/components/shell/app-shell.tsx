@@ -92,22 +92,23 @@ export function AppShell({
             </Link>
           </div>
         )}
-        <header className="sticky top-0 z-20 flex items-center gap-3 border-b bg-background px-5 py-2.5">
+        <header className="sticky top-0 z-20 flex items-center gap-2 border-b bg-background px-4 py-2.5 sm:gap-3 sm:px-5">
           <AccountSwitcher
             current={account.handle}
             label={t.account.switch}
             accounts={accounts.map((a) => ({ handle: a.handle, displayName: a.displayName }))}
           />
-          <div className="ml-auto flex items-center gap-3">
+          <div className="ml-auto flex min-w-0 items-center gap-2 sm:gap-3">
             <ThemeToggle label={t.nav.theme} />
-            <form action={logout} className="flex items-center gap-3">
+            <form action={logout} className="flex min-w-0 items-center gap-2 sm:gap-3">
               <Link
                 href={`${base}/me`}
-                className="flex flex-col rounded-md px-1.5 py-0.5 text-right leading-tight no-underline hover:bg-accent"
+                className="flex min-w-0 flex-col rounded-md px-1.5 py-0.5 text-right leading-tight no-underline hover:bg-accent"
                 aria-label={`${t.me.title}: ${user.name}`}
               >
-                {user.name}
-                <span className="text-sm text-muted-foreground">{t.members.roles[user.role]}</span>
+                <span className="max-w-28 truncate sm:max-w-none">{user.name}</span>
+                {/* On a phone the role does not fit beside the name; it is on the profile page. */}
+                <span className="hidden text-sm text-muted-foreground sm:block">{t.members.roles[user.role]}</span>
               </Link>
               <Button type="submit" variant="outline">
                 {t.auth.signOut}

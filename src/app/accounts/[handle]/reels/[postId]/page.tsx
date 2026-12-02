@@ -76,6 +76,7 @@ async function ReelStudioContent({ params }: { params: Promise<{ handle: string;
       </ol>
 
       {account.isDemo && <p className={styles.note}>{s.demo}</p>}
+      {live && canNarrate && <p className={styles.note}>{t.reelsStatus.automatic}</p>}
       {!account.isDemo && detail.status !== "approved" && detail.status !== "published" && (
         <p className={styles.note}>{s.waitingApproval}</p>
       )}
@@ -103,7 +104,7 @@ async function ReelStudioContent({ params }: { params: Promise<{ handle: string;
         )}
         {stages.silent_video?.error && <p className={styles.problem}>{s.renderFailed}</p>}
         {live && (stages.silent_video?.error || !silent) && stages.silent_video?.status !== "working" && (
-          <RenderAgain locale={locale} handle={handle} postId={postId} />
+          <RenderAgain locale={locale} handle={handle} postId={postId} first={!silent} />
         )}
       </section>
 
@@ -125,7 +126,7 @@ async function ReelStudioContent({ params }: { params: Promise<{ handle: string;
           ) : (
             <p className={styles.muted}>
               {s.voiceSetup}{" "}
-              <Link href={`/accounts/${handle}/integrations#elevenlabs`}>{t.nav.integrations}</Link>
+              <Link href={`/accounts/${handle}/integrations#elevenlabs`}>{s.openIntegrations}</Link>
             </p>
           ))}
         {voiceError && <p className={styles.problem}>{t.voice.errors[voiceError] ?? t.voice.errors.unexpected}</p>}

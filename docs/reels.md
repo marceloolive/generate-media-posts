@@ -10,6 +10,21 @@ A Reels goes through five stages. The app does the automatic ones in the backgro
 | 4. Synced captions | Team | Check when each line appears while listening to the narration, then click **Salvar e gerar o vídeo final**. With ElevenLabs, the times already follow the voice. |
 | 5. Final video | App | The app renders the video again with the adjusted timing and mixes the narration with the music, played quietly underneath. |
 
+## Automatic production
+
+With ElevenLabs set up in **Integrações** and a voice chosen for the account, a Reels needs no clicks after approval:
+
+1. Approving renders the video without audio.
+2. The narration is generated in the account's voice.
+3. The captions are timed from the voice, so that stage is marked done.
+4. The final video is rendered.
+
+The team can still open the Reels at any time, adjust the captions or upload another narration, and render again.
+
+Without ElevenLabs, the audio stage waits for someone to upload the narration and confirm the captions. A narration uploaded by hand always waits for that check, because its timing is not known.
+
+The post page and the queue say where each Reels is in production, with a link to it.
+
 At its scheduled time the final video is published as a Reels. If it is not ready yet, publishing waits, and the post says so. The app tries again every 10 minutes, within the 24-hour limit for late posts.
 
 ## Narration with ElevenLabs

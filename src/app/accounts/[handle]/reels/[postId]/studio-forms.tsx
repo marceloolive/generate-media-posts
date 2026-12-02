@@ -184,7 +184,18 @@ export function CueEditor({
   );
 }
 
-export function RenderAgain({ locale, handle, postId }: { locale: Locale; handle: string; postId: string }) {
+export function RenderAgain({
+  locale,
+  handle,
+  postId,
+  first = false,
+}: {
+  locale: Locale;
+  handle: string;
+  postId: string;
+  /** No video yet, so the button makes the first one. */
+  first?: boolean;
+}) {
   const t = getMessages(locale).reelsStudio;
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -201,7 +212,7 @@ export function RenderAgain({ locale, handle, postId }: { locale: Locale; handle
           })
         }
       >
-        {t.renderAgain}
+        {first ? t.renderFirst : t.renderAgain}
       </button>
       {error && <span className={styles.problem}>{error}</span>}
     </div>

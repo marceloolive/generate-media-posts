@@ -414,6 +414,15 @@ const ptBR = {
       unexpected: "A narração falhou por um erro inesperado.",
     } as Record<string, string>,
   },
+  reelsStatus: {
+    ready: "Vídeo final pronto. Será publicado como Reels no horário marcado.",
+    inProduction: (stage: string, status: string) => `Reels em produção: ${stage}, ${status.toLowerCase()}.`,
+    openStudio: "Abrir a produção",
+    onApproval:
+      "Ao aprovar, o app gera o vídeo, a narração (se a ElevenLabs estiver configurada), a legenda sincronizada e o vídeo final sozinho.",
+    automatic:
+      "Produção automática: com a ElevenLabs configurada, a narração, a legenda e o vídeo final são feitos sozinhos. Você pode ajustar a legenda e gerar de novo quando quiser.",
+  },
   reelsStudio: {
     open: "Abrir",
     stageOf: (n: number, total: number) => `Etapa ${n} de ${total}`,
@@ -425,6 +434,7 @@ const ptBR = {
     rendering: "Gerando o vídeo…",
     renderFailed: "Não foi possível gerar o vídeo.",
     renderAgain: "Gerar de novo",
+    renderFirst: "Gerar o vídeo",
     audio: "Áudios",
     narration: "Narração",
     narrationHint: "Obrigatória. MP3, M4A, WAV, OGG ou WebM, até 50 MB e 3 minutos.",
@@ -437,7 +447,8 @@ const ptBR = {
     generating: "Gerando a narração…",
     narrationQueued: "Pedido enviado. A narração e a legenda sincronizada aparecem em instantes.",
     narrationWith: (voice: string) => `Com a voz ${voice}. A legenda já vem sincronizada com a fala.`,
-    voiceSetup: "Para gerar a narração automaticamente, configure a ElevenLabs e a voz desta conta em Integrações.",
+    voiceSetup: "Para gerar a narração automaticamente, configure a ElevenLabs e a voz desta conta.",
+    openIntegrations: "Abrir Integrações",
     orUpload: "Ou envie um arquivo de áudio gravado por você:",
     current: (seconds: number) => `Arquivo atual: ${seconds.toFixed(1)} s`,
     uploadErrors: {
@@ -894,6 +905,15 @@ const en: Messages = {
       unexpected: "Narration failed with an unexpected error.",
     } as Record<string, string>,
   },
+  reelsStatus: {
+    ready: "Final video ready. It will be published as a Reels at its scheduled time.",
+    inProduction: (stage: string, status: string) => `Reels in production: ${stage}, ${status.toLowerCase()}.`,
+    openStudio: "Open production",
+    onApproval:
+      "When approved, the app makes the video, the narration (when ElevenLabs is set up), the synced captions and the final video on its own.",
+    automatic:
+      "Automatic production: with ElevenLabs set up, the narration, captions and final video are made on their own. You can adjust the captions and render again at any time.",
+  },
   reelsStudio: {
     open: "Open",
     stageOf: (n: number, total: number) => `Stage ${n} of ${total}`,
@@ -905,6 +925,7 @@ const en: Messages = {
     rendering: "Rendering the video…",
     renderFailed: "The video could not be rendered.",
     renderAgain: "Render again",
+    renderFirst: "Render the video",
     audio: "Audio",
     narration: "Narration",
     narrationHint: "Required. MP3, M4A, WAV, OGG or WebM, up to 50 MB and 3 minutes.",
@@ -917,7 +938,8 @@ const en: Messages = {
     generating: "Generating the narration…",
     narrationQueued: "Request sent. The narration and synced captions appear shortly.",
     narrationWith: (voice: string) => `In the voice ${voice}. Captions come already synced to the speech.`,
-    voiceSetup: "To generate narration automatically, set up ElevenLabs and this account's voice in Integrations.",
+    voiceSetup: "To generate narration automatically, set up ElevenLabs and this account's voice.",
+    openIntegrations: "Open Integrations",
     orUpload: "Or upload an audio file you recorded:",
     current: (seconds: number) => `Current file: ${seconds.toFixed(1)} s`,
     uploadErrors: {
