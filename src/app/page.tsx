@@ -6,7 +6,7 @@ import { listAccounts } from "@/lib/queries";
 
 import styles from "./page.module.css";
 
-/** Opens the queue of the first account. */
+/** Opens the queue of the first account: a real one when there is one. */
 export default async function Home() {
   if (!(await hasAnyUser())) redirect("/setup");
   await requireUser();

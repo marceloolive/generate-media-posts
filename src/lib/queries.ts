@@ -22,9 +22,13 @@ export type PostFormat = (typeof posts.$inferSelect)["format"];
 
 // Every query reads live data, so it runs at request time, never at build time.
 
+/** Real accounts first, so the home page and the switcher open yours before the samples. */
 export async function listAccounts() {
   await connection();
-  return getDb().select().from(accounts).orderBy(asc(accounts.createdAt), asc(accounts.handle));
+  return getDb()
+    .select()
+    .from(accounts)
+    .orderBy(asc(accounts.isDemo), asc(accounts.createdAt), asc(accounts.handle));
 }
 
 export async function getAccount(handle: string) {
